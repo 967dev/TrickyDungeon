@@ -125,13 +125,14 @@ process.stdout.write(JSON.stringify(вывод));
     <span class="id">%s</span></header>
   <div class="meta"><b class="el">%s</b><b class="tier">%s %s</b>%s</div>
   <div class="stats">%s</div>
-  %s
+%s
   <p class="desc">%s</p>
   <p class="fl">«%s»</p>
   <div class="tags">%s</div>
 </article>''' % (c['t'], c['цвет'], c['id'], c['c'], c['n'], c['id'],
                  ЭЛ.get(c['el'], c['el']), c['тир'], '★' * (c['t'] + 1), кв,
-                 статы, c['ключевые'], c['описание'], c['фл'], ''.join(метки))
+                 статы, ('  ' + c['ключевые']) if c['ключевые'] else '',
+                 c['описание'], c['фл'], ''.join(метки))
 
     группы = []
     for t in range(5):
@@ -236,6 +237,7 @@ h2 span{font-family:var(--mono);font-style:normal;font-size:11px;color:var(--dim
      при вычитке карт перед выпуском. Тот же приём, что в poster-lab. -->
 <link rel="stylesheet" href="css/01-base.css">
 <link rel="stylesheet" href="css/04-cards.css">
+<link rel="stylesheet" href="css/winter-event.css">
 <style>
 /* ОТМЕНЯЕМ то, что 01-base.css делает с документом. Он нужен нам ради
    переменных (цвета, шрифты), но он же превращает страницу в приложение на

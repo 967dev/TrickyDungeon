@@ -70,7 +70,7 @@ function restoreBattle(){
   const st=(d.si&&typeof d.si==='object')?d.si:STAGES[d.si];
   /* Снимок из другой версии игры: этап исчез или карты переименовали.
      Молча выкидываем — лучше начать бой заново, чем упасть на рендере. */
-  if(!st){dropBattleSnap();return false}
+  if(!st||st.winter&&(!winterUnlocked()||!winterFoes[st.round]||st.round>S.winterWins)){dropBattleSnap();return false}
   const side=x=>({hp:x.hp|0,max:x.max|0,mana:x.mana|0,mmax:x.mmax|0,fatigue:x.fatigue|0,
     deck:(x.deck||[]).filter(byId),hand:(x.hand||[]).filter(byId),
     /* Снимок старой версии полей цепочки не знает — восстановится с пустым
@@ -2154,6 +2154,7 @@ function finish(win,forfeit){
   if(typeof TR!=='undefined'&&TR)stopTraining();
   closeInspector();
   S.stats.battles++;
+  if(B.st.winter){finishWinterBattle(B,win,forfeit);return}
   /* БАМбилово — своей веткой, а не условиями внутри общей. Тут нет ни награды,
      ни отметки о зачистке, ни продвижения по этапам, ни чатов, ни катсцен:
      половина общего кода к аркаде просто не относится, и вплетать её туда

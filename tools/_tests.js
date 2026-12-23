@@ -246,17 +246,18 @@
       for (const id of ['scr-menu','scr-hero','scr-stages','scr-deck','scr-gacha','scr-settings',
         'scr-battle','scr-story','chWrap','toasts','fx'])
         ок(!!document.getElementById(id), 'есть узел #' + id);
-      равно(document.querySelectorAll('link[rel=stylesheet]').length, 12, 'подключено 12 файлов стилей');
-      ок(document.querySelectorAll('script[src^="js/"]').length === 16, 'подключено 16 файлов скрипта',
-        document.querySelectorAll('script[src^="js/"]').length);
+      равно(document.querySelectorAll('link[rel=stylesheet]').length, 13, 'подключено 13 файлов стилей');
+      const скрипты = [...document.querySelectorAll('script[src^="js/"]')].map(s => s.getAttribute('src').split('?')[0]);
+      равно(скрипты.length, 21, 'подключен 21 скрипт игры');
+      равно(скрипты.filter(f => f === 'js/winter.js').length, 1, 'зимнее оформление подключено один раз');
 
       /* ============ 2. данные карт ============ */
       группа('данные карт');
       /* Число прибито нарочно: карта, добавленная и забытая в описаниях или в
          замерах, иначе проедет молча. Меняешь набор — меняй и здесь. */
-      равно(CARDS.length, 43, 'карт всего');
-      равно(new Set(CARDS.map(c => c.id)).size, 43, 'все id уникальны');
-      равно(new Set(CARDS.map(c => c.n)).size, 43, 'все имена уникальны');
+      равно(CARDS.length, 46, 'карт всего');
+      равно(new Set(CARDS.map(c => c.id)).size, 46, 'все id уникальны');
+      равно(new Set(CARDS.map(c => c.n)).size, 46, 'все имена уникальны');
       for (const c of CARDS) {
         ок(c.t >= 0 && c.t <= 4, 'тир в диапазоне: ' + c.id, c.t);
         ок(c.ty === 'u' || c.ty === 's', 'тип верный: ' + c.id, c.ty);
@@ -454,8 +455,58 @@
         const пак = Array.from({ length: 5 }, () => rollOne());
         ок(пак.every(c => c && byId(c.id)), 'пак выдаёт существующие карты');
         ок(пак.every(c => !c.noColl), 'из паков не падает служебное');
+        ок(пак.every(c => !c.winter), 'зимние карты не выпадают в обычном паке');
         выпало += пак.length;
       }
+      // Старый профиль и полный цикл зимнего пака. Тест не зависит от календаря.
+      const legacy = clone(S);
+      for(const key of ['winterWins','winterPacks','winterMisses'])delete legacy[key];
+      store.set('bbduel',JSON.stringify(legacy));
+      S=load();
+      равно(S.stage,legacy.stage,'сохранили этап старого профиля');
+      равно(S.deck.join(),legacy.deck.join(),'сохранили колоду старого профиля');
+      равно(S.winterPacks+S.winterWins+S.winterMisses,0,'новые поля начинаются с нуля');
+      const ends=winterOffer.ends, random=Math.random;
+      try{
+        winterOffer.ends=Date.now()+60000;
+        const before=S.sparks;
+        ок(!applyPromo(S,' bam2027 ',PROMO).error,'доступен промокод');
+        ок(!!applyPromo(S,'BAM2027',PROMO).error,'промокод одноразовый');
+        равно(S.winterPacks,1,'один подарочный пак');
+        for(let i=0;i<5;i++)ок(buyWinterPack(),'покупка зимнего пака');
+        равно(S.sparks,before-1500,'пять паков по 300');
+        Math.random=()=>.58;
+        for(let i=1;i<=5;i++){
+          const pack=issuePack(true);
+          равно(pack.length,5,'пять карт в зимнем паке');
+          ок(!pack.some(c=>c.winter),'нет зимней карты при промахе');
+          равно(S.winterMisses,i,'гарант считает промахи');
+        }
+        S=load();
+        равно(S.winterMisses,5,'счётчик сохранился');
+        issuePack(false);
+        равно(S.winterMisses,5,'обычный пак не влияет на зимний гарант');
+        winterOffer.ends=Date.now()-1;
+        ок(!buyWinterPack(),'покупка после окончания закрыта');
+        ок(!!applyPromo({promo:{}},'BAM2027',PROMO).error,'промокод после окончания закрыт');
+        const guaranteed=issuePack(true);
+        равно(guaranteed.filter(c=>c.winter).length,1,'в шестом паке есть зимняя даже после окончания');
+        равно(S.winterMisses,0,'повторная карта сбросила гарант');
+        равно(issuePack(true),null,'пустой инвентарь не выдаёт новый пак');
+        S.winterMisses=2;S.winterPacks=1;
+        Math.random=()=>.11;
+        ок(issuePack(true).some(c=>c.winter),'раннее выпадение зимней карты');
+        равно(load().winterMisses,0,'раннее выпадение тоже обнуляет гарант');
+      }finally{winterOffer.ends=ends;Math.random=random}
+      winterFoes.forEach((foe,i)=>{
+        const b=newBattle(foe,S.deck);
+        равно(b.p.hp,40,'здоровье героя в кафе');
+        равно(b.e.hp,[34,34,35,34][i],'здоровье соперника в кафе');
+        равно(b.skill,foe.skill,'сложность фиксирована');
+        равно(foe.deck.length,20,'20 карт у соперника');
+        ок(foe.deck.every(id=>byId(id)),'все карты соперника существуют');
+        ок(simulate(foe,S.deck).st.over,'бой в кафе завершается');
+      });
       равно(выпало, паков * 5, 'в паке ровно 5 карт');
       ок(legChance(0) < legChance(PITY_HARD), 'гарант растит шанс', legChance(0) + ' → ' + legChance(PITY_HARD));
       ок(legChance(PITY_HARD) >= 1, 'на жёстком пороге гарант', legChance(PITY_HARD));

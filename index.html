@@ -29,18 +29,19 @@
 
      Стили разрезаны по темам. ПОРЯДОК ССЫЛОК ЗНАЧИМ: правила одной силы
      разрешаются по нему. Адаптив идёт последним, чтобы выигрывать всегда. -->
-<link rel="stylesheet" href="css/01-base.css?v=97">
-  <link rel="stylesheet" href="css/02-menu.css?v=97">
-  <link rel="stylesheet" href="css/03-gacha.css?v=97">
-  <link rel="stylesheet" href="css/04-cards.css?v=97">
-  <link rel="stylesheet" href="css/05-deck.css?v=97">
-  <link rel="stylesheet" href="css/06-battle.css?v=97">
-  <link rel="stylesheet" href="css/07-story.css?v=97">
-  <link rel="stylesheet" href="css/08-overlays.css?v=97">
-  <link rel="stylesheet" href="css/09-chat.css?v=97">
-  <link rel="stylesheet" href="css/10-settings.css?v=97">
-  <link rel="stylesheet" href="css/11-map.css?v=97">
-  <link rel="stylesheet" href="css/12-responsive.css?v=97">
+<link rel="stylesheet" href="css/01-base.css?v=98">
+  <link rel="stylesheet" href="css/02-menu.css?v=98">
+  <link rel="stylesheet" href="css/03-gacha.css?v=98">
+  <link rel="stylesheet" href="css/04-cards.css?v=98">
+  <link rel="stylesheet" href="css/05-deck.css?v=98">
+  <link rel="stylesheet" href="css/06-battle.css?v=98">
+  <link rel="stylesheet" href="css/07-story.css?v=98">
+  <link rel="stylesheet" href="css/08-overlays.css?v=98">
+  <link rel="stylesheet" href="css/09-chat.css?v=98">
+  <link rel="stylesheet" href="css/10-settings.css?v=98">
+  <link rel="stylesheet" href="css/11-map.css?v=98">
+  <link rel="stylesheet" href="css/12-responsive.css?v=98">
+  <link rel="stylesheet" href="css/winter-event.css?v=98">
 </head>
 <body>
 
@@ -104,6 +105,11 @@
     <div class="mbSilO r" id="mbSilR"><div class="mbSil"></div></div>
     <div id="mbCry"></div>
     <div id="mHero"></div>
+    <!-- Временное зимнее оформление только в главном меню. -->
+    <div class="winterMenu" aria-hidden="true">
+      <svg class="winterLights"></svg>
+      <canvas class="winterSky"></canvas>
+    </div>
   </div>
   <div class="mWrap">
     <div class="mLogo">
@@ -118,6 +124,43 @@
   </div>
   <div class="hz rev"></div>
 </div>
+
+<button id="winterBanner" hidden aria-haspopup="dialog">
+  <span class="bannerCopy">
+    <small>Зимнее обновление · до 31.01.27</small>
+    <strong>БАМ! И НОВЫЙ ГОД</strong>
+    <span>Турнир в БАМ-Кофе и 3 новые карты</span>
+  </span>
+  <span class="bannerArt" aria-hidden="true">
+    <img src="art/cards/lights.webp" alt="">
+    <img src="art/cards/beauty.webp" alt="">
+    <img src="art/cards/moroz.webp" alt="">
+  </span>
+  <span class="arrow" aria-hidden="true">❯</span>
+</button>
+<dialog id="event" aria-labelledby="eventTitle">
+  <button class="close" aria-label="Закрыть" autofocus>×</button>
+  <div class="eventHead">
+    <small>Зимнее обновление · до 31 января 2027 включительно</small>
+    <h1 id="eventTitle">БАМ! И НОВЫЙ ГОД</h1>
+    <p>В БАМ-Кофе разыгрывают новогодние паки! Пройди первый акт, найди кафе на карте и выиграй четыре боя. В финале тебя ждёт Дед Морозов.</p>
+  </div>
+  <section id="winterCards" data-finish="frost" aria-label="Новые карты"></section>
+  <div class="rules">
+    <section>
+      <h2>ЧЕТЫРЕ ПАКА В ПОДАРОК</h2>
+      <p>Введи <button id="winterCode"><b>BAM2027</b></button> в настройках и забери один зимний пак. За первую победу над Морозовым получишь ещё три.</p>
+      <button class="btn pri" id="winterPlay">В БАМ-Кофе ►</button>
+    </section>
+    <section>
+      <h2>ЗИМНИЙ ПАК · <span id="price"></span> ИСКР</h2>
+      <p id="odds"></p>
+      <button class="btn" id="winterShop">В ларёк ►</button>
+    </section>
+  </div>
+  <p class="endDate">Подарочные и купленные паки идут в общий зачёт. Продажа до 31 января включительно по Москве. Открывать можно и позже.</p>
+</dialog>
+<dialog id="portrait"><button class="close" aria-label="Закрыть арт">×</button><img alt=""></dialog>
 
 <!-- ===== ГАЧА ===== -->
 <div class="screen" id="scr-gacha">
@@ -338,21 +381,27 @@
 <!-- Скрипт разрезан по темам. ПОРЯДОК ЗНАЧИМ: обычные скрипты выполняются
      подряд и вместе дают ровно тот порядок, что был в одном файле.
      Запуск идёт последним. -->
-<script src="js/01-core.js?v=97"></script>
-<script src="js/02-data.js?v=97"></script>
-<script src="js/03-fx.js?v=97"></script>
-<script src="js/04-state.js?v=97"></script>
-<script src="js/05-story.js?v=97"></script>
-<script src="js/06-menu.js?v=97"></script>
-<script src="js/07-cards.js?v=97"></script>
-<script src="js/08-collection.js?v=97"></script>
-<script src="js/09-chat.js?v=97"></script>
-<script src="js/10-rules.js?v=97"></script>
-<script src="js/11-battle.js?v=97"></script>
-<script src="js/12-training.js?v=97"></script>
-<script src="js/13-map.js?v=97"></script>
-<script src="js/14-ui.js?v=97"></script>
-<script src="js/15-duel.js?v=97"></script>
-<script src="js/16-boot.js?v=97"></script>
+<canvas id="winterSnow" class="winterSky" aria-hidden="true"></canvas>
+<script src="js/01-core.js?v=98"></script>
+<script src="js/02-data.js?v=98"></script>
+<script src="js/03-fx.js?v=98"></script>
+<script src="js/04-state.js?v=98"></script>
+<script src="js/05-story.js?v=98"></script>
+<script src="js/06-menu.js?v=98"></script>
+<script src="js/07-cards.js?v=98"></script>
+<script src="js/08-collection.js?v=98"></script>
+<script src="js/09-chat.js?v=98"></script>
+<script src="js/10-rules.js?v=98"></script>
+<script src="js/11-battle.js?v=98"></script>
+<script src="js/12-training.js?v=98"></script>
+<script src="js/13-map.js?v=98"></script>
+<script src="js/14-ui.js?v=98"></script>
+<script src="js/15-duel.js?v=98"></script>
+<script src="js/pack-print.js?v=98"></script>
+<script src="js/pack-scene.js?v=98"></script>
+<script src="js/pack-shop.js?v=98"></script>
+<script src="js/winter-event.js?v=98"></script>
+<script src="js/winter.js?v=98"></script>
+<script src="js/16-boot.js?v=98"></script>
 </body>
 </html>

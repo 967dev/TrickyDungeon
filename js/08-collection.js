@@ -56,6 +56,7 @@ function openCardView(id){
    моргнула пустотой; нет файла — onerror молчит и остаётся обычный арт. */
 const cvHiSeen=new Set();
 function cvHiArt(id){
+  if(byId(id)?.winter)return; // В основной папке уже лежит полноразмерный арт.
   const layer=cvEl&&cvEl.querySelector('.cfArtImg');
   if(!layer)return;
   const src='art/cards/hi/'+id+'.webp';

@@ -79,7 +79,13 @@ function openChat(si,part,after){
   const c=chatFor(si,part); if(!c)return false;
   chSi=si; chPart=part||'pre'; chI=0; chAfter=after||null; chBusy=false; chOn=true;
   $('#chWho').textContent=c.who;
-  $('#chBody').innerHTML='<div class="chDay">Сегодня</div>';
+  $('#chWrap').classList.toggle('winterChat',!!c.winter);
+  const avatar=$('.chAva');
+  if(avatar&&typeof winterFoes!=='undefined')avatar.innerHTML=c.winter?(c.foe==='olivier'
+    ?'<svg viewBox="0 0 32 32"><circle cx="16" cy="10" r="6"/><path d="M5 29a11 11 0 0 1 22 0"/></svg>'
+    :'<img alt="" src="'+CHAT_FACE[c.foe].calm+'">')
+    :'<svg viewBox="0 0 100 100"><path d="M50 8 L60 37 L91 38 L66 57 L75 88 L50 69 L25 88 L34 57 L9 38 L40 37 Z"/></svg>';
+  $('#chBody').innerHTML='<div class="chDay">'+(c.winter?'27 декабря · '+c.time:'Сегодня')+'</div>';
   /* Кнопку гасим сразу. Иначе секунду до первой реплики она стоит в виде от
      прошлого разговора — и не просто выглядит не так, а РАБОТАЕТ: нажатие в
      этот миг ушло бы в chatSend, и чужая реплика отправилась бы от нас. */

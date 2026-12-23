@@ -17,6 +17,13 @@
 /* Подпись к значку стихии — всплывающая, для мыши. Имена те же, что в журнале
    боя и в справочнике. */
 const ЭЛ_ПОДПИСЬ={fire:'ОГОНЬ',ice:'ЛЁД',volta:'ВОЛЬТА',ether:'ЭФИР',steel:'СТАЛЬ'};
+const winterMark='<svg class="nyMark" aria-hidden="true" viewBox="-80 -23 160 46" fill="none">'+
+  '<path d="M-78 0H-38M38 0H78" stroke="currentColor" opacity=".55"/>'+
+  '<path d="M-39 0l6-2 6 2-6 2zM39 0l-6-2-6 2 6 2z" fill="currentColor"/>'+
+  '<g stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+
+  Array.from({length:6},(_,i)=>'<path transform="rotate('+60*i+')" d="M0 -3V-19M-5 -15L0 -10 5 -15M-3.5 -6L0 -8 3.5 -6"/>').join('')+
+  '</g><path fill="white" d="M0 -5 4 0 0 5-4 0Z"/></svg>';
+
 function cardHTML(c,opts={}){
   const hex=c.ult?'#ff3355':TIER_HEX[c.t];
   const stars='★'.repeat(c.t+1);
@@ -45,12 +52,12 @@ function cardHTML(c,opts={}){
      («−1 атаки»). Так что выбивалась именно карта. */
   const atkHp=c.ty==='u'
     ?`<div class="cfAtkHp"><span><b class="a">${c.a}</b><i>АТАКА</i></span>`
-      +`<span><b class="h">${c.h}</b><i>ЖИЗНИ</i></span></div>`:'';
+      +`<span><b class="h">${c.h}</b><i>ЖИЗНИ</i></span>${c.winter?winterMark:""}</div>`:'';
   const holo=S.foil
     ? `<div class="holo"><i></i></div><div class="cShine"></div><div class="cScan"></div><div class="cGrain"></div>`
     : '';
   const art=CARD_ART.has(c.id);
-  return `<div class="cWrap t${c.t}${c.ult?' sec':''}${S.foil?' foil':''}${opts.open?' open':''}" ${opts.noAnim?'style="animation:none"':''}>
+  return `<div class="cWrap${c.winter?" winterCard":""} t${c.t}${c.ult?' sec':''}${S.foil?' foil':''}${opts.open?' open':''}" ${opts.noAnim?'style="animation:none"':''}>
    <div class="cFlip">
     <div class="cFace cBack">
       <span class="bTape"></span>
@@ -59,7 +66,7 @@ function cardHTML(c,opts={}){
     </div>
     <div class="cFace cFront${art?' art':''}" style="--tc:${hex}">
       ${art?`<div class="cfArtImg" style="background-image:url(art/cards/${c.id}.webp)"></div>`:''}
-      ${holo}
+      ${holo}${c.winter?'<div class="nyRime" aria-hidden="true"></div>':""}
       ${/* Значок стихии. До появления цепочек стихия нигде на карте не была
             написана: цвет искр, звук выкладывания и эмблема на карте БЕЗ арта —
             вот и всё, а с артом не видно было и её. Теперь три карты одной
@@ -96,6 +103,7 @@ function cardHTML(c,opts={}){
    обработать ошибку: несуществующий файл в background-image просто молча
    не покажется, и вместо карты был бы пустой прямоугольник. */
 const CARD_ART=new Set([
+  'lights','beauty','moroz',
   'r01','r02','r03','r04','r05','r06','r07','r08','s01','s02',
   'c01','c02','c03','c05','c08','c09','c11','s03','s04',
   /* третья партия, 2 сентября 2026 — тир ФРАКЦИЯ целиком */
@@ -147,51 +155,10 @@ function rollOne(){
   for(let t=0;t<4;t++){acc+=BASE[t]*scale;if(r<acc){tier=t;break}}
   if(tier===4)S.gacha.pity=0;else S.gacha.pity++;
   let card;
-  if(tier===4)card=(Math.random()<ULTRA_IN)?byId('X01'):pick(CARDS.filter(c=>c.t===3&&!c.ult));
-  else card=pick(CARDS.filter(c=>c.t===tier&&!c.noColl));
+  if(tier===4)card=(Math.random()<ULTRA_IN)?byId('X01'):pick(CARDS.filter(c=>c.t===3&&!c.ult&&!c.winter));
+  else card=pick(CARDS.filter(c=>c.t===tier&&!c.noColl&&!c.winter));
   return card}
-function renderGacha(){
-  /* Цену в верхней строке ставит КОД, а не разметка: в разметке она была
-     вписана числом «100 искр» и после подорожания пака врала бы игроку. */
-  { const t=$('#tbPack'); if(t)t.textContent='пак: 5 карт · '+PACK+' искр' }
-  crumb('экран-ларька');
-  tearing=false;
-  $('#gTok').textContent=fmtN(S.sparks);
-  const broke=S.sparks<PACK;
-  $('#gBody').innerHTML=`
-  <div class="gZone" id="gZone">
-    <div class="pkRays"></div>
-    <div class="gPity">гарант: <b>${S.gacha.pity}/${PITY_HARD}</b>${S.gacha.pity>=PITY_START?' · шанс растёт!':''}</div>
-    <button class="pack" id="pack" ${broke?'disabled':''}
-            aria-label="Вскрыть БАМ-ПАК за ${PACK} искр">
-      ${/* Цена НАКЛЕЙКОЙ поверх пачки. На самой картинке нарисовано «100» —
-           она рисовалась, когда пак столько и стоил. Перерисовывать арт ради
-           одной цифры дороже, чем накрыть её, и это ровно тот же приём, что с
-           плакатом на щите и подписью на радаре: место под надпись есть,
-           надпись ставит игра. Координаты сняты С КАРТИНКИ по жёлтым пикселям:
-           плашка занимает 32.97..64.69% ширины и 73.05..81.44% высоты. */''}
-      <span class="pPrice">⚡ ${PACK}</span>
-      <span class="pMouth"></span>
-      <span class="pTear" id="pTear"><span class="pTab" id="pTab">ТЯНИ</span></span>
-    </button>
-    ${broke?'<div class="gHint">мало искр — зачисти рейд!</div>':'<div class="gHint">дёрни крышку или просто кликни</div>'}
-  </div>`;
-  /* Зубцы по нижнему краю полосы больше не рисуем clip-path'ом: он режет и
-     попадание указателя, а зона захвата ярлыка заходит под нижнюю кромку —
-     часть её переставала нажиматься. Зубчатую кромку и так несёт сам рендер
-     по верху пачки. */
-  primePackVideo();
-  wirePack();
-  crumb('ларёк-готов');
-}
-/* Единый порядок функций трансформа для полосы: и перетаскивание, и кадры
-   анимации строят строку только через него. */
-/* ================= ролик вскрытия =================
-   Единственный бинарный ассет в проекте. Всё вокруг него построено так, что
-   его отсутствие ничего не ломает: не загрузился, не декодируется, лежит на
-   медленной сети — вскрытие просто идёт прежней CSS-анимацией.
-   Момент склейки — 4.6с: к этой секунде вспышка из проёма заливает верх
-   кадра, и переход к картам прячется в засветке, а не выглядит обрывом. */
+// Резервный ролик для устройств без WebGL 2.
 const PACK_VIDEO='art/pack-open.mp4', PACK_VIDEO_CUT=4.6;
 let packVid=null,packVidDead=false;
 function primePackVideo(){
@@ -225,183 +192,6 @@ function primePackVideo(){
 function packVidReady(){
   return !!(packVid&&!packVidDead&&!packVid.error&&packVid.readyState>=3);
 }
-function tearT(x,y,rz,rx,ry,sc){
-  return `translate(${x}px,${y}px) rotateZ(${rz}deg) rotateX(${rx}deg) rotateY(${ry}deg) scale(${sc})`;
-}
-function wirePack(){
-  const pk=$('#pack');if(!pk)return;
-  const tear=$('#pTear'),tab=$('#pTab');
-  let down=false,sx=0,sy=0;
-  if(tab){
-    tab.addEventListener('pointerdown',e=>{if(pk.disabled)return;
-      down=true;sx=e.clientX;sy=e.clientY;tear.style.animation='none';
-      try{tab.setPointerCapture(e.pointerId)}catch(_){}
-      e.preventDefault();e.stopPropagation()});
-    tab.addEventListener('pointermove',e=>{if(!down)return;
-      const dx=e.clientX-sx,dy=e.clientY-sy,d=Math.hypot(dx,dy),k=Math.min(1,d/130);
-      tear.style.transition='none';
-      /* Набор функций трансформа обязан совпадать с кадрами анимации отрыва
-         вплоть до порядка. Иначе браузер не может интерполировать покомпонентно,
-         сваливается в интерполяцию матриц — и все обороты свыше 180° по дороге
-         теряются: вместо трёх витков в воздухе получается вялый доворот. */
-      tear.style.transform=tearT(dx*.45,dy*.45-8*k,k*80,0,0,1);
-      if(d>70&&!tab._rip){tab._rip=1;sfx.rip();PF.hit('light')}
-      if(d>150){down=false;try{tab.releasePointerCapture(e.pointerId)}catch(_){}
-        tab._rip=0;tearOff(false)}});
-    const fin=e=>{if(!down)return;down=false;tab._rip=0;
-      const d=Math.hypot((e.clientX||sx)-sx,(e.clientY||sy)-sy);
-      if(d<8){tearOff(true);return}
-      if(d>85){tearOff(false);return}
-      tear.style.transition='transform .4s cubic-bezier(.2,1.8,.4,1)';tear.style.transform=''};
-    tab.addEventListener('pointerup',fin);tab.addEventListener('pointercancel',fin);
-  }
-  pk.addEventListener('click',e=>{if(pk.disabled)return;
-    if(e.target.closest&&e.target.closest('.pTab'))return;tearOff(true)});
-}
-/* Пак вскрывается двумя независимыми путями: pointerup по этикетке и click
-   по самой коробке. Резкий свайп зовёт tearOff прямо из pointermove, палец
-   отпускается над коробкой, браузер синтезирует click — и заход второй.
-   Защиты по $('#pack') не хватало: id у коробки снимается только в
-   отложенном колбэке, а до него ещё 600 мс. Флаг закрывает окно целиком,
-   каким бы путём ни пришли. */
-let tearing=false;
-function tearOff(){
-  const pk=$('#pack');if(!pk||pk.disabled||tearing)return;
-  if(S.sparks<PACK){toast('Не хватает искр!',1);return}
-  tearing=true;
-  crumb('пак-вскрыт');
-  S.sparks-=PACK;S.gacha.packs++;S.stats.packs++;
-  $('#gTok').textContent=fmtN(S.sparks);
-  sfx.tear();noise(.18,{f:150,q:.6,v:.22});PF.hit('heavy');
-  const r=pk.getBoundingClientRect(),mx=r.left+r.width/2,my=r.top+20;
-  burst(mx,my,['#ffd52e','#fff','#ffe063'],26,1.1);
-  const mouth=pk.querySelector('.pMouth');if(mouth)mouth.classList.add('on');
-  const useVid=!!(packVidReady()&&$('#gZone'));
-  const mouthEl=pk.querySelector('.pMouth');
-  /* Зев вскрывается ровно за первую фазу — синхронно с ходом разрыва.
-     Нужен на обоих путях: на видеопуть пачка потом переезжает в «призрак»
-     уже вскрытой, и закрытый зев там смотрелся бы нераспечатанным. */
-  if(mouthEl)mouthEl.animate([{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)'}],
-    {duration:400,easing:'cubic-bezier(.4,0,.5,1)',fill:'forwards'});
-  const tear=$('#pTear');
-  if(tear&&!useVid){tear.style.animation='none';
-    /* Три фазы, как рвут по-настоящему.
-       1. 0→35%: разрыв идёт по перфорации слева направо. Полоса ещё висит на
-          правом крае (transform-origin:100% 50%), левый конец задирается и
-          выворачивается к зрителю — это rotateY, а не плоский поворот.
-       2. 35→50%: последний зубец лопается, полоса свободна.
-       3. 50→100%: свободный полёт. rotateX — скручивание вокруг собственной
-          продольной оси, rotateZ — кувырок в плоскости кадра. Падение вниз
-          с ease-in по вертикали читается как тяжесть.
-       Одинаковый набор функций во всех кадрах — см. комментарий в wirePack. */
-    const from=tear.style.transform||tearT(0,0,0,0,0,1);
-    tear.animate([
-      {transform:from,offset:0},
-      {transform:tearT(-4,-6,-10,0,22,1),offset:.14},
-      {transform:tearT(-2,-12,-22,0,52,1),offset:.26},
-      {transform:tearT(6,-16,-31,0,74,1),offset:.35},
-      {transform:tearT(38,-34,10,150,150,.98),offset:.52},
-      {transform:tearT(150,-10,120,430,300,.92),offset:.7},
-      {transform:tearT(250,180,260,760,470,.82),offset:.86},
-      {transform:tearT(330,560,400,1080,620,.72),opacity:1,offset:.94},
-      {transform:tearT(350,660,430,1180,660,.7),opacity:0,offset:1}],
-      {duration:1150,easing:'cubic-bezier(.3,.05,.6,1)',fill:'forwards'});}
-  if(!useVid)pk.animate([{transform:'none'},{transform:'translateY(8px) scale(1.06,.88)'},{transform:'none'}],
-    {duration:320,easing:'ease-out'});
-  setTimeout(()=>sfx.whoosh(),useVid?2100:300);   /* в ролике полоса рвётся к 2.1с */
-  const openPack=()=>{
-    tearing=false;
-    crumb('ok-карты');
-    const zone=$('#gZone');
-    const items=[];for(let i=0;i<5;i++)items.push(rollOne());
-    /* Карты просто ложатся в коллекцию. Раньше здесь лишние копии молча
-       превращались в искры, и счётчик прыгал ещё до того, как игрок увидел
-       хоть одну карту — «начислилось непонятно за что». Теперь искры даёт
-       только явное распыление на экране коллекции. */
-    for(const c of items){
-      const had=S.inv[c.id]||0;
-      c._extra=had>=2;                    /* третья и дальше — в распыл */
-      S.inv[c.id]=Math.min(INV_CAP,had+1)}
-    save();$('#gTok').textContent=fmtN(S.sparks);
-    /* Ушли с экрана за эти 600 мс (нативная «Назад» в Telegram, например) —
-       показывать нечего, но искры уже списаны, поэтому карты всё равно
-       зачисляем и говорим об этом. */
-    if(!zone){toast('Пак вскрыт — 5 карт в коллекции');return}
-    const g=document.createElement('div');g.className='packGhost';
-    const zr=zone.getBoundingClientRect();
-    g.style.left=(r.left-zr.left)+'px';g.style.top=(r.top-zr.top)+'px';g.style.width=r.width+'px';
-    zone.appendChild(g);pk.removeAttribute('id');pk.style.width='100%';pk.style.pointerEvents='none';
-    if(tear)tear.style.opacity='0';
-    g.appendChild(pk);
-    const holder=document.createElement('div');
-    holder.innerHTML=`
-      <div class="gHand" id="gHand">${items.map((c,i)=>cardHTML(c,{stk:1})).join('')}</div>
-      <div class="gActions">
-        <button class="btn pri" id="gAll">ОТКРЫТЬ ВСЕ</button>
-        <button class="btn" id="gAgain">ЕЩЁ ПАК ⚡${PACK}</button>
-        <button class="btn" id="gDone">ЗАБРАТЬ</button>
-      </div>`;
-    zone.replaceWith(holder);
-    bang('БАМ!!');
-    burst(mx,my,['#ffd52e','#ff4fd8','#35f0ff','#fff'],40,1.4);
-    const cards=[...holder.querySelectorAll('.cWrap')];
-    /* Раскрытие одной карты. Вынесено, чтобы «ОТКРЫТЬ ВСЕ» проигрывало ровно
-       ту же анимацию и звук, а не свою урезанную копию. */
-    const reveal=(w,i)=>{
-      if(w.classList.contains('open'))return false;
-      w.classList.add('open');
-      const c=items[i];
-      PF.hit(c.t>=3?'heavy':c.t>=2?'medium':'light');
-      tone(220+i*90,.1,{v:.06});
-      sfx.play(c.t);
-      const rr=w.getBoundingClientRect();
-      burst(rr.left+rr.width/2,rr.top+rr.height/2,fxCols(c.t),10+c.t*8,.8+c.t*.3);
-      if(c.t>=3)bang(c.t===4?'ГРААЛЬ!!':pick(['ЛЕГЕНДА!!','ВОТ ЭТО ДРОП!!']),50,30);
-      if(c.ult){sfx.secret();shake(document.body);
-        setTimeout(()=>{burst(innerWidth/2,innerHeight/2,fxCols(4),80,2);
-          bang('ИЗ ТЬМЫ!!',50,50)},250)}
-      if(c._extra)setTimeout(()=>toast(`${c.n} — лишняя, распыли в коллекции`),400);
-      return true;
-    };
-    cards.forEach((w,i)=>{
-      const wr=w.getBoundingClientRect();
-      const dx=mx-(wr.left+wr.width/2),dy=my-(wr.top+wr.height/2);
-      w.animate([{transform:`translate(${dx}px,${dy}px) rotate(${rnd(-40,40)}deg) scale(.1)`,opacity:0},
-        {transform:`translate(${dx*.5}px,${dy-120}px) scale(1.12)`,opacity:1,offset:.5},
-        {transform:'translateY(-8px) scale(1.02)',offset:.85},{transform:'none',opacity:1}],
-        {duration:760,delay:i*110,easing:'cubic-bezier(.22,.9,.3,1)',fill:'backwards'});
-      setTimeout(()=>sfx.whip(),i*110+240);
-      w.addEventListener('click',()=>{
-        /* Закрытие снимает только класс. Раньше сюда же писался инлайновый
-           transform:rotateY(0deg), и он навсегда перебивал по специфичности
-           правило .cWrap.open .cFlip — карту после этого нельзя было открыть
-           обратно ни одним кликом. */
-        if(w.classList.contains('open')){w.classList.remove('open');sfx.ui();return}
-        reveal(w,i);
-      });
-    });
-    setTimeout(()=>{
-      if(g){sfx.whoosh();
-        g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(50px) scale(.55) rotate(2deg)'}],
-          {duration:400,easing:'ease-in',fill:'forwards'});
-        setTimeout(()=>g.remove(),440)}
-    },900);
-    /* Раскрываем с задержкой, а не разом: иначе пять всплесков и пять звуков
-       сливаются в кашу, и «граальный» дроп теряется в общей вспышке. */
-    $('#gAll').onclick=()=>{
-      cards.forEach((w,i)=>setTimeout(()=>reveal(w,i),i*160));
-      $('#gAll').disabled=true;
-    };
-    $('#gAgain').onclick=()=>{if(S.sparks<PACK){toast('Не хватает искр!',1);return}renderGacha()};
-    $('#gDone').onclick=()=>go('menu');
-  };
-  if(useVid)playPackVideo(pk,r,openPack);
-  else setTimeout(openPack,600);
-}
-/* Проигрывает ролик поверх пачки и зовёт done() на склейке. Любая осечка —
-   недоступный decoder, отклонённый play(), зависшая загрузка — обязана
-   привести к тому же done(): искры уже списаны, оставить игрока перед
-   застывшей картинкой нельзя. */
 function playPackVideo(pk,r,done){
   const zone=$('#gZone');
   if(!zone){done();return}
@@ -435,6 +225,7 @@ function playPackVideo(pk,r,done){
   skip.style.bottom='auto';
   zone.appendChild(skip);
   let fired=false,cleanup=null;
+  zone.stopVideo=()=>finish();
   const finish=()=>{
     if(fired)return;fired=true;
     clearInterval(watch);if(cleanup)cleanup();

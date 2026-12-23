@@ -27,8 +27,8 @@ function renderMenu(){
   </button>
   <button class="mTile" data-go="gacha">
     <span class="tIc">${svgWrap('<path d="M13 2 L4 14 H11 L10 22 L20 9 H13 Z" fill="currentColor"/>')}</span>
-    <span class="tT">КАРТОЧНЫЙ ЛАРЁК</span><span class="tS">сегодня повезёт</span>
-    ${S.sparks>=PACK?'<span class="tBadge">ЕСТЬ!</span>':''}
+    <span class="tT">КАРТОЧНЫЙ ЛАРЁК</span><span class="tS">${S.winterPacks?'❄ Зимних паков: '+S.winterPacks:'сегодня повезёт'}</span>
+    ${S.winterPacks||S.sparks>=PACK?'<span class="tBadge">ЕСТЬ!</span>':''}
   </button>
   ${/* Игра вдвоём. Как и БАМбилово, кнопка стоит всегда: колода нужна и тут,
         а «собери двадцать карт» понятнее, чем отсутствующая кнопка. */''}

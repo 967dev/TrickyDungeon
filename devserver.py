@@ -39,6 +39,8 @@ def main():
     # long-lived connection, and a single-threaded HTTPServer accepts one at a
     # time — while the video streams, every other request (the page itself, the
     # artwork) simply waits, and the game looks like it will not open at all.
+    # Parallel page loads can fill the default five-connection queue on Windows.
+    ThreadingHTTPServer.request_queue_size = 128
     server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     server.daemon_threads = True
     print(f"TrickyDungeon dev server: http://localhost:{port}  (no-cache)")

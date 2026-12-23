@@ -773,6 +773,8 @@ function щитHTML(){
 /* Путь к кадру. Пол приписывается только тем кадрам, где герой в кадре есть:
    у остальных двух копий не существует, и суффикс дал бы 404 на ровном месте. */
 function vnКадр(sc,n){
+  if(sc.winter)return 'art/winter/'+(n===1?'ny1'+(S.hero==='m'?'m':'f')+'.png':
+    ['','','ny2.png','street.png','club.webp','interior.webp','loading.png','crash.webp','witness.png'][n]);
   const свой=sc.герои&&sc.герои.includes(n);
   return sc.art+n+(свой?(S.hero==='m'?'m':'f'):'')+'.webp';
 }
@@ -815,6 +817,7 @@ function vnShow(){
      пустое: пустая рамка читается как «текст не подгрузился». Картинке заодно
      отдаём освободившуюся высоту — ради неё кадр и стоит. */
   const тихо=!b.l||!b.l.length;
+  if(S2.winter&&b.note)winterNotice();
   const wrap=$('.vnWrap');
   if(wrap)wrap.classList.toggle('тихо',тихо);
   /* Накладка поверх кадра. Нужна ровно там, где надпись зависит от игрока и
@@ -898,7 +901,7 @@ function vnShow(){
   const art=$('.vnArt');
   if(art){art.classList.remove('shake');if(b.sh)shake(art);}
 }
-function vnNext(){vnI++;if(vnI>=vnCur().beats.length)vnDone();else vnShow()}
+function vnNext(){if(vnScene?.winter)$('#winterNotice')?.remove();vnI++;if(vnI>=vnCur().beats.length)vnDone();else vnShow()}
 function vnDone(){
   /* Вступление отмечается своим флагом (на нём стоит кнопка «пересмотреть» в
      табло), катсцены — каждая своей записью. Общая отметка «сюжет видел» тут

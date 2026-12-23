@@ -1,0 +1,209 @@
+#scr-menu:has(.winterMenu:not([hidden])) .mWrap{gap:clamp(12px,2.4dvh,24px);justify-content:safe center;
+  min-height:0;overflow-y:auto;padding-top:max(90px,env(safe-area-inset-top));padding-bottom:44px}
+.mWrap>*{flex-shrink:0}
+#winterBanner{--ice:#a6f2ff;position:relative;display:flex;isolation:isolate;
+  align-items:center;justify-content:space-between;overflow:hidden;
+  width:100%;max-width:760px;min-height:110px;text-align:left;cursor:pointer;
+  border:2px solid #90deff;box-shadow:5px 6px 0 #020614aa,inset 0 0 18px #3ecaff42;
+  color:#fff;background:linear-gradient(95deg,#07112aff 12%,#0a2853f7 38%,#09244899 74%),
+  url(../art/winter/club.webp) 50% 47%/cover;transition:transform .18s,border-color .18s}
+#winterBanner:hover{transform:translateY(-3px);border-color:#fff}
+#winterBanner:focus-visible,#event .close:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+#winterBanner:after{content:"";position:absolute;inset:0;pointer-events:none;background:
+  url(../art/winter/rime.svg) center/100% 100% no-repeat;opacity:.5}
+.bannerCopy{position:relative;z-index:2;display:grid;gap:4px;padding:14px 0 14px 24px;text-shadow:1px 2px 2px #071323}
+.bannerCopy small,.eventHead small{font:800 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#b1f1ff}
+.bannerCopy strong,#event h1{font:italic 1000 32px/.99 var(--disp);letter-spacing:-.05em;color:var(--yel);text-shadow:3px 3px #081529}
+.bannerCopy>span{font:600 14px 'Segoe UI',sans-serif}
+.bannerArt{position:absolute;right:4%;inset-block:0;width:46%;display:flex;transform:skewX(-11deg)}
+.bannerArt img{width:34%;object-fit:cover;object-position:50% 15%;border-left:3px solid #95d8ff;
+  mask-image:linear-gradient(to top,#0009,#000 38%)}
+.bannerArt img:last-child{object-position:60% 10%}
+#winterBanner .arrow{position:relative;display:grid;place-items:center;z-index:1;background:var(--yel);color:#061128;
+  font:900 19px var(--disp);margin-right:14px;width:34px;height:34px;box-shadow:3px 3px #060e20}
+:is(#event,#portrait){margin:auto;color:white;border:1px solid #4a7995;max-height:94dvh;background:#0b1222;overscroll-behavior:contain}
+:is(#event,#portrait)::backdrop{background:#030611d9}
+#event .close{position:absolute;top:10px;right:10px;color:#fff;background:#09101feb;border:1px solid #79a1be;
+  width:36px;height:36px;cursor:pointer;font:700 26px/1 'Segoe UI',sans-serif;z-index:10}
+#event{width:min(96vw,920px);max-width:96vw;scrollbar-width:thin;scrollbar-color:#427595 #0a1020;
+  background:radial-gradient(ellipse at 50% 38%,#143664,transparent 58%),#0a1020}
+.eventHead{padding:21px 55px 20px 30px;background:linear-gradient(90deg,#06112af7 8%,#0a1935ec 51%,#07142b38),url(../art/winter/club.webp) center 51%/cover}
+#event h1{font-size:clamp(30px,4vw,47px);margin:7px 0 10px}
+.eventHead p,#event .rules p,.endDate{font:15px/1.38 'Segoe UI',sans-serif;color:#dbe9fc}
+.eventHead p{max-width:570px;text-shadow:1px 1px 3px #000}
+#event #winterCards{display:flex;justify-content:center;align-items:flex-start;gap:4%;padding:22px 10px;background:none}
+#event .packSlot{width:min(26%,clamp(170px,calc((94dvh - 476px) / 1.4),225px))}
+#event .packSlot small{display:block;color:var(--tc);font:800 11px var(--mono);margin-top:11px}
+#event .rules{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid #344d6a;background:#0d192e}
+#event .rules section{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:17px 26px}
+#event .rules section+section{border-left:1px solid #344d6a}
+#event .rules h2{color:#a6edff;font:italic 900 20px var(--disp)}
+#event .rules p{flex:1;font-size:14px}
+#event .rules b{color:var(--yel);font-family:var(--mono)}
+#event .rules p a{color:var(--yel);text-underline-offset:3px}
+#event .rules .btn{text-decoration:none}
+.endDate{font-size:12px;color:#b6cadd;text-align:center;padding:11px}
+#portrait img{display:block;max-height:90dvh;max-width:92vw}
+@media(max-width:760px){
+  #scr-menu:has(.winterMenu:not([hidden])) .mGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #scr-menu:has(.winterMenu:not([hidden])) .mWrap{padding:76px 13px 42px;gap:14px}
+  #scr-menu:has(.winterMenu:not([hidden])) .mTile{padding:11px}
+  #winterBanner{min-height:94px}
+  .bannerCopy{padding:12px 0 12px 12px;gap:5px}
+  .bannerCopy strong{font-size:clamp(14px,4.28vw,26px)}
+  .bannerCopy small{font-size:clamp(8px,2.12vw,11px);letter-spacing:0}
+  .bannerCopy>span{font-size:12px;max-width:166px}
+  .bannerArt{right:-1%;width:44%}
+  .bannerArt img:last-child{object-position:66% 10%}
+  #winterBanner .arrow{display:none}
+  .eventHead{padding:15px}
+  .eventHead small{font-size:10px;display:block;margin-right:42px}
+  .eventHead p{font-size:14px}
+  #event #winterCards{overflow:auto;justify-content:flex-start;scroll-snap-type:x mandatory;gap:16px;padding:17px 18px;scrollbar-width:thin}
+  #event .packSlot{flex:none;width:min(65vw,230px);scroll-snap-align:center}
+  #event .nySurface{touch-action:pan-x pan-y}
+  #event .rules{grid-template-columns:1fr}
+  #event .rules section{padding:14px 18px}
+  #event .rules section+section{border-left:0;border-top:1px solid #344d6a}
+}
+@media(max-height:650px){
+  #scr-menu:has(.winterMenu:not([hidden])) .mWrap{padding-block:58px 34px;gap:9px}
+  #scr-menu:has(.winterMenu:not([hidden])) .mTile{padding:7px}
+  #winterBanner{min-height:76px}
+  .bannerCopy{padding-block:8px}
+}
+@media(max-height:540px) and (min-width:540px){
+  #scr-menu:has(.winterMenu:not([hidden])) .mGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+
+:is(#winterCards,.gHand) .packSlot .cfName{font-size:5.7cqw;min-height:1.4em}
+:is(#winterCards,.gHand) .packSlot .cfText,:is(#winterCards,.gHand) .packSlot .cfFl{font-size:4.3cqw}
+:is(#winterCards,.gHand) .packSlot .cfFl{color:#dbdae3}
+:is(#winterCards,.gHand) .packSlot .cfFoot,:is(#winterCards,.gHand) .packSlot .cfAtkHp i{font-size:3.3cqw}
+:is(#winterCards,.gHand) .packSlot .cfAtkHp b{font-size:6.5cqw}
+:is(#winterCards,.gHand) .packSlot .cfCost{font-size:7cqw}
+:is(#winterCards,.gHand) .packSlot .cFront{padding:4cqw}
+:is(#winterCards,.gHand) .packSlot small{margin-top:15px}
+:is(#winterCards,.gHand) .packSlot .cfKw{font-size:3.7cqw;font-weight:900}
+:is(#winterCards,.gHand) .packSlot .cfCost{width:10cqw;height:10cqw}
+:is(#winterCards,.gHand) .packSlot .cfAtkHp b{padding:.5cqw 2.4cqw}
+:is(#winterCards,.gHand) .packSlot .cfAtkHp i,:is(#winterCards,.gHand) .packSlot .cfFoot{color:#d5e0ee;text-shadow:0 1px 3px #020916,0 0 4px #020916}
+:is(#winterCards,.gHand) .packSlot .cfStars{font-size:clamp(8px,3.35cqw,12px);text-shadow:0 1px 4px #030c22,0 0 6px var(--tc)}
+
+/* Оригинальный арт остаётся целым. Синий просвечивает через тёмный фон. */
+.winterCard .cfArtImg{
+  background-color:#061c39;background-blend-mode:lighten;
+}
+.winterCard .cfArtImg::after{
+  background:linear-gradient(180deg,transparent 44%,#03142f77 58%,#041431ee 74%,#0a2851 100%);
+}
+.winterCard .holo i{
+  background:linear-gradient(115deg,#55eeff00 0%,#66f3ffb3 17%,#1d6fffed 34%,#7251d8cc 49%,#386cfece 60%,#4ac6ffd1 74%,#77f1ff00 100%);
+}
+/* В центре оставляем цвета портрета, у ледяной кромки сохраняем перелив. */
+.winterCard .cfArtImg{background-color:#041329}
+.winterCard .cfArtImg::after{
+  background:linear-gradient(180deg,transparent 47%,#05102059 58%,#041431ee 74%,#0a2851 100%);
+}
+.winterCard .holo{
+  --portrait:radial-gradient(ellipse at 50% 39%,transparent 23%,#0007 54%,#000 82%);
+  -webkit-mask-image:var(--portrait);
+  mask-image:var(--portrait);
+}
+.winterCard .cfText{background:#0316307a;border-color:#94dbff42}
+.winterCard .cfFl{color:#e2edff}
+.nyMark{position:absolute;height:87%;width:61%;left:19.5%;top:9%;
+  color:#c6f5ff;filter:drop-shadow(0 0 3px #36c7ff);pointer-events:none}
+.nyRime{display:none}
+/* Иней сидит на стекле. Кромка остаётся на месте, свет скользит вслед за наклоном. */
+.winterCard .nyRime{
+  display:block;position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;
+  box-shadow:inset 0 0 2px 1px #deffffc9,inset 0 0 12px #80deff91,inset 0 0 28px #68cfff50;
+  background:url(../art/winter/rime.svg) center/100% 100% no-repeat;
+}
+.nyRime::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse at calc(50% + 50% * var(--tx)) calc(50% + 50% * var(--ty)),#fff 0%,#acfbff9c 25%,transparent 60%);
+  mask:url(../art/winter/rime.svg) center/100% 100% no-repeat;
+  opacity:0;transition:opacity .42s ease;
+}
+.tilt:not(.rest) .nyRime::before{opacity:1;transition:opacity .15s}
+
+#cafe{border:none;background:none;padding:0;container-type:inline-size;
+  filter:drop-shadow(0 4px 13px #d6933340);transition:filter .25s,scale .25s;transform-origin:0 0}
+#cafe:hover,#cafe:focus-visible{filter:drop-shadow(0 6px 19px #ffbd425e) brightness(1.13);scale:1.025}
+#cafe .mdEdge{inset:-5px}
+#cafe .mdArt img{object-position:center 42%}
+#cafe .mdArt:after{background:linear-gradient(transparent 46%,#0d091343 59%,#070711ed 93%)}
+#cafe .mdName{left:8%;right:8%;bottom:17%;font-size:clamp(14px,6.25cqw,35px);
+  letter-spacing:-.04em;line-height:1;text-shadow:2px 3px 0 #070608,0 0 8px #000}
+#cafe .mdSub{bottom:9%;color:#fff7d4;font-size:clamp(8px,2.85cqw,14px)}
+#cafe .mdTag{left:4%;top:12%;color:#0a0a11;background:var(--yel);transform:rotate(-6deg);
+  font:900 italic clamp(10px,3.8cqw,18px)/1 var(--disp);letter-spacing:.02em;
+  border:2px solid #131119;box-shadow:3px 3px #131119;padding:1.2% 3%}
+.cafeLights{position:absolute;pointer-events:none;top:-8%;left:0;width:100%;overflow:visible}
+.cafeLights .lamp{filter:drop-shadow(0 0 4px currentColor);animation:cafeGlow 2.4s ease-in-out infinite alternate}
+@keyframes cafeGlow{0%,25%{opacity:.6}80%,100%{opacity:1;filter:drop-shadow(0 0 7px currentColor)}}
+
+#winterBanner[hidden],.winterMenu[hidden],body:not(.winterScene) #winterSnow{display:none}
+#winterSnow{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;opacity:.62}
+#winterCode{background:none;border:none;text-decoration:underline;cursor:pointer}
+:is(#winterCards,.gHand) .packSlot{container-type:inline-size;border:0;padding:0;background:none;color:white;cursor:pointer;min-width:0}
+:is(#winterCards,.gHand) .cWrap{width:100%}
+.winterPrize{cursor:pointer;background:#09253a;border:1px solid #5fadcd;color:#cff5ff;width:100%;padding:9px;font:700 13px var(--mono)}
+.winterChat{background:linear-gradient(#03040abd,#02030df5),url(../art/winter/interior.webp) center/cover}
+.winterChat .chAva{overflow:hidden}
+.winterChat .chAva img{width:100%;height:100%;object-fit:cover;object-position:top}
+.winterChat .chField:not(.ph){white-space:normal;line-height:1.35}
+.winterChat :is(.chMsg,.chThink){flex-shrink:0;overflow-wrap:anywhere}
+.winterChat .chBody{min-height:0}
+.winterScene .vnFace.c img{transform:scale(2.42);transform-origin:50% 23%}
+#winterNotice{position:absolute;background:transparent;align-items:flex-end;padding:0 0 16px}
+#winterNotice .chPhone{width:min(360px,92%);background:linear-gradient(155deg,#1b2036,#0b0b11 80%)}
+#winterNotice .chNoteS{color:var(--yel);margin-bottom:10px;font-size:12px}
+#winterNotice .chNoteN{font-size:18px;text-wrap:balance}
+#winterNotice p{margin:10px auto 16px;line-height:1.4;color:#ebefff;text-wrap:balance}
+#winterNotice button{width:100%;justify-content:center}
+@media(max-width:700px){
+  .winterBranch .mapScroll{display:flex;container-type:size;overflow:hidden}
+  .winterBranch .mapCity{width:min(100%,63cqh);height:100%;aspect-ratio:auto;overflow:visible}
+}
+@media(min-width:800px){
+  #winterNotice{width:47%;left:auto;align-items:center;padding:0 10px}
+}
+
+#scr-gacha .gBody{padding:10px 14px;--accent:var(--yel)}
+#scr-gacha .icy{--accent:#acf2ff;background:radial-gradient(ellipse at 50% 40%,#113974,#050f2300 67%)}
+.packShop,.packResults{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+.packTabs,.packShop .gActions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:0}
+.packShop .btn{font-size:16px;padding:10px 16px}
+.icy .btn.pri{background:var(--accent);color:#061529}
+.packShop #gZone{padding:0;width:100%;min-height:270px;flex:1;height:52dvh;max-height:630px;justify-content:center;overflow:clip}
+.packShop canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.packShop #pack{touch-action:none;cursor:pointer}
+.packShop #pack:not(.pack){position:absolute;width:min(67%,27dvh);height:82%;background:none;border:0}
+.packShop #pack.pack{height:80%;width:auto;max-width:90%}
+.packShop #pack:disabled{opacity:1;cursor:default}
+.icy :is(.pVid,.pack,.pkRays){filter:grayscale(.85) sepia(.65) hue-rotate(160deg) saturate(2.4) brightness(1.1)}
+#gZone.vid .pPrice{visibility:visible}
+.ripping :is(.packTabs,.packInfo){visibility:hidden}
+.packInfo{display:grid;justify-items:center;gap:8px;max-width:610px;text-align:center;color:var(--accent);font:700 14px var(--mono);padding-bottom:10px}
+.packInfo p{font:14px/1.35 'Segoe UI',sans-serif;color:#d4e6f4}
+.packProgress{display:flex;gap:4px;width:min(70vw,296px)}
+.packProgress i{height:5px;background:#374966;flex:1}
+.packProgress .lit{background:#96edff;box-shadow:0 0 6px #00b3fc}
+#gHand{display:flex;flex-wrap:wrap;justify-content:center;gap:1vw}
+#gHand .packSlot{width:min(18vw,35dvh,270px)}
+#gHand .cBack{background:var(--packBack) center/100% 100% no-repeat;border-color:var(--accent)}
+#gHand .cBack::before{display:none}
+.packReset{color:var(--accent);font:700 16px var(--mono);text-align:center}
+@media(max-width:760px){
+  #gHand .packSlot{width:min(41vw,clamp(128px,calc((100dvh - 270px) / 4.2),195px))}
+  #gHand{gap:10px}
+  .packShop .btn,.packResults .btn{font-size:14px;padding:9px}
+  .packResults .gActions{margin:0;gap:6px;padding:4px 0 8px}
+  .packResults .btn{font-size:clamp(10px,3vw,14px);padding:10px 6px}
+  .packReset{font-size:13px}
+  .packResults{gap:7px}
+}

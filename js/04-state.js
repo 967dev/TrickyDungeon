@@ -90,6 +90,7 @@ const DEF={v:SCHEMA,sparks:600,inv:{},deck:null,stage:0,done:{},hero:null,name:'
      быстро превращается из события в помеху. */
   theEnd:0,
   promo:{},   /* какие промокоды уже активированы — чтобы не вводить дважды */
+  winterPacks:0,winterMisses:0,winterWins:0,
   news:'',    /* id последней ПРОЧИТАННОЙ записи в «ЧТО НОВОГО», см. fixS */
   stats:{packs:0,wins:0,battles:0}};
 let S=load();
@@ -118,6 +119,10 @@ function fixS(s,новыйИгрок){
   if(!Number.isFinite(s.mapAct)||s.mapAct<1)s.mapAct=1;
   s.theEnd=s.theEnd?1:0;
   if(!s.promo||typeof s.promo!=='object')s.promo={};
+  // Отдельно от stage/done, чтобы турнир не двигал сюжет и не открывал БАМбилово.
+  for(const [key,max] of [['winterPacks',Number.MAX_SAFE_INTEGER],['winterMisses',5],['winterWins',4]]){
+    s[key]=Number.isSafeInteger(s[key])?clamp(s[key],0,max):0;
+  }
   if(!s.gfx||typeof s.gfx!=='object')s.gfx={};
   for(const k in DEF.gfx)if(s.gfx[k]!==0&&s.gfx[k]!==1)s.gfx[k]=DEF.gfx[k];
   return s}
@@ -158,6 +163,10 @@ if(!S.inv||!Object.keys(S.inv).length){
 /* ================= экраны ================= */
 let CUR='menu';
 function go(id){
+  if(CUR==='gacha'&&id!=='gacha')leavePackShop();
+  if(CUR==='story'&&id!=='story')$('#winterNotice')?.remove();
+  document.body.classList.toggle('winterScene',
+    id==='story'&&!!vnScene?.winter||id==='battle'&&!!B?.st.winter);
   /* Играть можно только героем. Перехват стоит здесь, а не на кнопке меню,
      чтобы закрыть и остальные входы в рейды — например «В БОЙ» с экрана
      колоды. Выбрал героя — дальше этот перехват не срабатывает никогда. */
@@ -193,7 +202,7 @@ function go(id){
      счётчик стоит в конце, и повтор открывался сразу на последней реплике. */
   if(id==='story'&&!vnAfter){vnI=0;vnArt=0;setTimeout(()=>vnShow(),0)}
   if(id==='menu')renderMenu();
-  if(id==='gacha')renderGacha(); else if(CUR==='gacha')crumb('ok-ушёл');
+  if(id==='gacha')renderGacha();
   if(id==='deck')renderDeck();
   if(id==='stages')renderStages();
   if(id==='end')renderEnd();
@@ -204,8 +213,9 @@ document.addEventListener('click',e=>{
   const ib=e.target.closest('[data-info]');if(ib){openInfo(ib.dataset.info);return}
   const b=e.target.closest('[data-go]');if(b){go(b.dataset.go);return}
   /* Любой клик по экрану сюжета листает дальше — кроме кнопки пропуска. */
-  if(CUR==='story'){
+  if(CUR==='story'&&e.target.closest('#scr-story')){
     if(e.target.closest('#vnSkip')){
+      if(vnScene?.winter){vnDone();return}
       const after=vnAfter;vnAfter=null;S.story=1;save();
       if(after)after();else go('menu');
       return;

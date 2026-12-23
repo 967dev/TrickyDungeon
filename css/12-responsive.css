@@ -10,6 +10,10 @@
    правило лежало за 400 строк от .setRow и проигрывало ему по порядку. */
 
 @layer responsive {
+/* В низком окне оставляем место для гирлянды над двумя рядами кнопок. */
+@media (min-width:540px) and (max-width:760px) and (max-height:540px){
+  #scr-menu:has(.winterMenu:not([hidden])) .mGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 /* ====== телефон в портрете (основной формат TMA) ======
    Нижняя панель — это строка [статы][рука][конец хода]. У флекс-элементов
    min-width:auto, поэтому они не сжимаются: на 375px строке требовалось ~703px,
