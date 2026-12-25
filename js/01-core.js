@@ -223,18 +223,40 @@ const PF=(()=>{
 })();
 
 /* ================= хранилище ================= */
-const store=(()=>{try{const k='__bbt';localStorage.setItem(k,'1');localStorage.removeItem(k);
-  return{get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},
-         set:(k,v)=>{try{localStorage.setItem(k,v);PF.cloudSet(k,v)}catch(e){}},
-         /* setLocal — намеренно мимо CloudStorage. Снапшот боя пишется после
-            каждого действия игрока; гнать это в облако значит долбить API
-            Telegram десятки раз за бой, а данные всё равно привязаны к
-            конкретному устройству и живут минуты. */
-         setLocal:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},
-         del:k=>{try{localStorage.removeItem(k)}catch(e){}},ok:true}}
-  catch(e){const m={};return{get:k=>(k in m?m[k]:null),
-                             set:(k,v)=>{m[k]=v;PF.cloudSet(k,v)},
-                             setLocal:(k,v)=>{m[k]=v},del:k=>{delete m[k]},ok:false}}})();
+const store=(()=>{
+  // При полной квоте старое сохранение обычно ещё читается. В памяти
+  // держим только изменения, которые не удалось записать на диск.
+  const pending=new Map();
+  let ok=true,unreadable=false;
+  try{localStorage.setItem('__bbt','1');localStorage.removeItem('__bbt')}catch(e){ok=false}
+  function get(k){
+    if(pending.has(k))return pending.get(k);
+    try{return localStorage.getItem(k)}catch(e){
+      // Не затираем неизвестный профиль стартовым, если доступ вернётся.
+      if(k==='bbduel'){ok=false;unreadable=true}
+      return null;
+    }
+  }
+  // Снимки боя и резервная копия остаются на устройстве.
+  function setLocal(k,v,allowMemory=true){
+    if(!unreadable)try{
+      if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);
+      pending.delete(k);
+      if(k==='bbduel')ok=true;
+      return true;
+    }catch(e){}
+    if(!allowMemory)return false;
+    pending.set(k,v);
+    if(k==='bbduel')ok=false;
+    return false;
+  }
+  function set(k,v,allowMemory=true){
+    const written=setLocal(k,v,allowMemory);
+    if(written||allowMemory)PF.cloudSet(k,v);
+    return written;
+  }
+  return {get,set,setLocal,del:k=>setLocal(k,null),get ok(){return ok}};
+})();
 
 /* Хлебные крошки на случай, когда страница не падает, а УМИРАЕТ: iOS убивает
    процесс отрисовки при нехватке памяти, и тогда не срабатывает ни один

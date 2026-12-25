@@ -1730,6 +1730,8 @@ function onDragMove(e){
   DRAG.ghost.style.left=e.clientX+'px';
   DRAG.ghost.style.top=e.clientY+'px';
   clearDropHi();
+  // В тренировке бирюзовая рамка уже указывает единственную учебную цель.
+  if(TR?.steps[TR.i]?.to)return;
   const T=dragTargetsFor();
   if(T.zones.has('rowP'))$('#rowP').classList.add('dropOk');
   if(T.hero)$('#bTop').classList.add('dropOk');
@@ -1739,11 +1741,14 @@ function onDragMove(e){
 }
 function onDragUp(e){
   window.removeEventListener('pointermove',onDragMove);
+  window.removeEventListener('pointerup',onDragUp);
+  window.removeEventListener('pointercancel',onDragUp);
   const drag=DRAG;DRAG=null;
   if(!drag)return;
   if(drag.ghost)drag.ghost.remove();
   if(drag.srcEl)drag.srcEl.classList.remove('dragSrc');
   clearDropHi();
+  if(e.type==='pointercancel')return;
   if(!drag.moved){
     /* Долгое нажатие уже открыло карту — обычный тап по отпусканию не нужен,
        иначе поверх разбора сразу выберется цель для атаки. */
@@ -1754,6 +1759,9 @@ function onDragUp(e){
          делал, и оставалось только завершить ход. */
       if(B.sel&&B.sel.type==='hand'&&B.sel.i===drag.ref){
         B.sel=null;sfx.ui();renderBattle();return}
+      // На сенсорном экране click после pointerup может попасть в фон
+      // только что открытой карты и тут же закрыть её тем же касанием.
+      suppressClick=true;
       openInspector(drag.ref);return}
     if(drag.kind==='unit'){onUnitTap(drag.ref);return}
     return;
@@ -1761,6 +1769,10 @@ function onDragUp(e){
   suppressClick=true;
   const el=document.elementFromPoint(e.clientX,e.clientY);
   if(!el)return;
+  // При промахе оставляем карту в руке и даём повторить жест.
+  // В обычном бою по-прежнему доступны все законные цели.
+  const to=TR?.steps[TR.i]?.to;
+  if(to&&!el.closest(to))return;
   const tgtUnitEl=el.closest('.unit[data-uid]');
   const uid=tgtUnitEl?+tgtUnitEl.dataset.uid:null;
   if(drag.kind==='hand'){

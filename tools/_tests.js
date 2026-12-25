@@ -35,7 +35,7 @@
   const тихо = fn => { try { return fn() } catch (e) { return '❌ ' + e.message } };
 
   const чисто = () => {
-    document.querySelectorAll('.iWrap,.toast,.flyCard,.atkArc,.ghost,.mullWrap,.chAsk').forEach(n => n.remove());
+    document.querySelectorAll('.iWrap,.toast,.flyCard,.atkArc,.ghost,.mullWrap,.chAsk,.bResult').forEach(n => n.remove());
     if (typeof B !== 'undefined' && B) B.mull = 0;
     if (typeof lockUI === 'function') lockUI(0);
   };
@@ -248,7 +248,8 @@
         ок(!!document.getElementById(id), 'есть узел #' + id);
       равно(document.querySelectorAll('link[rel=stylesheet]').length, 13, 'подключено 13 файлов стилей');
       const скрипты = [...document.querySelectorAll('script[src^="js/"]')].map(s => s.getAttribute('src').split('?')[0]);
-      равно(скрипты.length, 21, 'подключен 21 скрипт игры');
+      равно(скрипты.length, 22, 'подключено 22 скрипта игры');
+      равно(скрипты.filter(f => f === 'js/profile.js').length, 1, 'перенос профиля подключён один раз');
       равно(скрипты.filter(f => f === 'js/winter.js').length, 1, 'зимнее оформление подключено один раз');
 
       /* ============ 2. данные карт ============ */
@@ -282,6 +283,41 @@
       S = load();
       равно(S.sparks, 4242, 'искры переживают перезагрузку');
       равно(S.hero, 'f', 'герой переживает перезагрузку');
+      {
+        const профиль=fixS(clone(DEF));
+        for(const id of профиль.deck)профиль.inv[id]=2;
+        Object.assign(профиль,{hero:'f',name:'Ася',stage:2,done:{0:1,1:1},
+          winterPacks:3,winterWins:4,winterMisses:5,promo:{BAM2027:1},foil:1,
+          scenes:{winterIntro:1},chats:{winter0:1},room:'private',token:'secret'});
+        профиль.inv.moroz=1;
+        профиль.deck[0]='moroz';
+        const текст=profileText(профиль);
+        ок(!текст.includes('secret')&&!текст.includes('private'),'переносим только профиль');
+        равно(profileText(readProfile(текст)),текст,'профиль с зимними наградами переносится целиком');
+        const старый=JSON.parse(текст).profile;
+        старый.v=1; старый.stage=1; старый.done={0:1}; delete старый.winterPacks;
+        const новый=readProfile(JSON.stringify(старый));
+        ок(новый.v===SCHEMA&&новый.stage===2&&новый.done[1]&&новый.winterPacks===0,'применена миграция старого профиля');
+        профиль.deck.pop();
+        равно(readProfile(profileText(профиль)).deck.length,19,'сохраняем незавершённую колоду');
+        const до=profileText(S);
+        const отклонён=raw=>{try{readProfile(raw);return false}catch(e){return true}};
+        ок(отклонён('{')&&отклонён(' '.repeat(PROFILE_LIMIT+1)),'битый и слишком большой файл');
+        for(const [признак,значение] of Object.entries({
+          v:SCHEMA+1,hero:'x',inv:{r01:INV_CAP+1},deck:['moroz','moroz'],sparks:-1,
+          name:[],done:{999:1},winterPacks:1.5,winterWins:5,winterMisses:6,
+          gacha:{pity:PITY_HARD+1},scenes:{unknown:1},promo:{unknown:1},stats:{wins:'1'}
+        })){
+          const копия=JSON.parse(текст);
+          копия.profile[признак]=значение;
+          ок(отклонён(JSON.stringify(копия)),'отклонён повреждённый профиль — '+признак);
+        }
+        const чужой=JSON.parse(текст);
+        чужой.profile.inv.unknown=2;
+        ок(отклонён(JSON.stringify(чужой)),'неизвестная карта отклонена');
+        ок(отклонён(JSON.stringify({...чужой,version:999,profile:новый})),'неизвестная версия файла');
+        равно(profileText(S),до,'проверка файла не меняет текущий профиль');
+      }
       localStorage.setItem('bbduel', '{это не json');
       const битый = load();
       ок(битый && Array.isArray(битый.deck) && битый.deck.length === 20,
@@ -420,6 +456,44 @@
         'на финале строка на каждый акт выпуска');
       go('stages'); await жди(400);
       равно(CUR, 'stages', 'второй раз финал сам не встаёт');
+      // Проверяем геометрию, а не только click(): замок над вывеской
+      // перехватывал настоящее нажатие, хотя программный клик работал.
+      {
+        const конец=winterOffer.ends;
+        try {
+          winterOffer.ends=Date.now()+60000;
+          renderStages();
+          const кафе=$('#cafe'), город=$('#mapCity'), прокрутка=$('#mapScroll');
+          const r=кафе.getBoundingClientRect();
+          for(const район of $$('#mapCity [data-act]')){
+            const b=район.getBoundingClientRect();
+            ок(b.right<=r.left||b.left>=r.right||b.bottom<=r.top||b.top>=r.bottom,
+              'кафе не пересекается с районом '+район.dataset.act);
+          }
+          if(мУзкий()){
+            ок(прокрутка.scrollHeight>=город.clientHeight&&getComputedStyle(прокрутка).overflowY==='auto',
+              'закрытые районы доступны прокруткой');
+            прокрутка.scrollTop=кафе.offsetTop-прокрутка.clientHeight/2;
+          }
+          for(const узел of [кафе,кафе.querySelector('.mdName'),кафе.querySelector('.mdSub')]){
+            const b=узел.getBoundingClientRect();
+            ок(кафе.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)),
+              'нажатие попадает в кафе — '+узел.className);
+          }
+          if(мУзкий())прокрутка.scrollTop=прокрутка.scrollHeight;
+          go('menu');go('stages');
+          равно(прокрутка.scrollTop,0,'из меню снова видны база и кафе');
+          ок(кафе===$('#cafe')&&город.querySelectorAll('#cafe').length===1,'при повторном входе кафе не пересоздаётся');
+          кафе.click();
+          ок(МАП.выбран===winterClub&&мСцена().classList.contains('open'),'открылся зимний турнир');
+          winterOffer.ends=Date.now()-1;
+          renderStages();
+          ок(!$('#cafe')&&!МАП.выбран&&!мСцена().classList.contains('winterBranch'),'после сезона вернулась обычная карта');
+        } finally {
+          winterOffer.ends=конец;
+          renderStages();
+        }
+      }
       /* Показанный один раз финал должен остаться доступным: экран-заглушка,
          который больше нельзя открыть, — это потерянная концовка. */
       document.querySelector('.mapDist[data-act="1"]').click(); await жди(150);
@@ -498,6 +572,29 @@
         ок(issuePack(true).some(c=>c.winter),'раннее выпадение зимней карты');
         равно(load().winterMisses,0,'раннее выпадение тоже обнуляет гарант');
       }finally{winterOffer.ends=ends;Math.random=random}
+      // Карты начислены до раскрытия. «Забрать» только закрывает результат.
+      const анимации = S.anim;
+      try {
+        S.anim=false;
+        winterOffer.ends=Date.now()+60000;
+        S.winterPacks=1;
+        go('gacha');
+        for(const winter of [false,true]){
+          $(winter?'#gWinter':'#gBase').click();
+          $('#gOpen').click();
+          равно($$('#gHand .packSlot').length,5,'пять карт на экране выдачи');
+          const профиль=JSON.stringify(S);
+          $('#gDone').click();
+          равно(CUR,'gacha','после «Забрать» остаёмся в ларьке');
+          ок(!!$('#gZone')&&!$('#gHand'),'снова видна упаковка');
+          равно(winterTab,winter,'сохранена вкладка ларька');
+          равно(JSON.stringify(S),профиль,'«Забрать» не меняет профиль повторно');
+        }
+      } finally {
+        winterOffer.ends=ends;
+        S.anim=анимации;
+        go('menu');
+      }
       winterFoes.forEach((foe,i)=>{
         const b=newBattle(foe,S.deck);
         равно(b.p.hp,40,'здоровье героя в кафе');
@@ -956,6 +1053,39 @@
       /* ============ 14. обучение ============ */
       группа('обучение');
       начать();
+      // Автоигрок обходит проверку попадания. Отдельно проверяем экран
+      // перед броском Искры, в том числе после перестройки руки.
+      B = newBattle(0, S.deck);
+      B.phase = 'p';
+      B.p.hand = ['s01', 'r02', 's02', 'r03'];
+      B.p.mana = B.p.mmax = 4;
+      go('battle');
+      dressBattle(B.st);
+      renderBattle();
+      startTraining();
+      try {
+        TR.i = 18;
+        trRender();
+        renderBattle();
+        await жди(550);
+        равно(TR.steps.length, 23, 'сохранены все шаги тренировки');
+        равно(TR.steps[14].to, '#bTop', 'Гончая атакует верхнюю панель');
+        равно(TR.steps[18].to, '#bTop', 'цель Искры — верхняя панель');
+        const панель = $('#bTop');
+        const вЦентре = узел => {
+          const r = узел.getBoundingClientRect();
+          return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        };
+        for (const id of ['#eIc', '#eHp', '#bTop']) {
+          const верхний = вЦентре($(id));
+          ок(панель.contains(верхний), 'можно бросить Искру на ' + id, верхний?.outerHTML.slice(0,100));
+        }
+        ок(trCard('s01').contains(вЦентре(trCard('s01'))), 'Искру можно взять из руки');
+        ок($('.trQuit').contains(вЦентре($('.trQuit'))), 'выход из тренировки доступен');
+      } finally {
+        stopTraining();
+      }
+      ок(!$('.trAim'), 'рамка цели удалена после тренировки');
       const тр = await отыграть(0, 60000);
       ок(!тр.завис, 'тренировка доигрывается', JSON.stringify(тр));
       чисто();

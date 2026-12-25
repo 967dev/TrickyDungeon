@@ -269,7 +269,10 @@ function renderSettings(){
       ?'полёт карт, замах и выпад. Система просит убрать движение — выключи, если мешает'
       :'полёт карт, замах перед ударом, выпад. Без них ход врага мгновенный'},
   ];
-  $('#setWrap').innerHTML=rows.map(r=>`
+  $('#setWrap').innerHTML=`
+    <div class="setRow"><div><div class="sT">ПРОГРЕСС</div>
+      <div class="sS">сохранить копию или загрузить профиль</div></div>
+      <button class="btn" id="setProfile">ОТКРЫТЬ</button></div>`+rows.map(r=>`
     <div class="setRow"><div><div class="sT">${r.t}</div><div class="sS">${r.s}</div></div>
     <button class="tgl ${S[r.k]?'on':''}" data-k="${r.k}" role="switch" aria-checked="${!!S[r.k]}"><i></i></button></div>`).join('')+
     gfxHTML()+
@@ -296,6 +299,7 @@ function renderSettings(){
       <button class="btn danger" id="setReset">СБРОСИТЬ</button></div>
     <div style="text-align:center;font-family:var(--mono);font-size:9px;color:#5a5a6e;letter-spacing:.14em;padding:8px">
       БАМ-БАМ: КАСКАД · рабочая версия · шансы как в кейсах · секрет 1 из 3 846</div>`;
+  $('#setProfile').onclick=()=>openProfile(true);
   $$('#setWrap .tgl').forEach(t=>t.onclick=()=>{
     S[t.dataset.k]=!S[t.dataset.k];save();sfx.ui();renderSettings()});
   {

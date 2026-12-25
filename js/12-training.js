@@ -59,32 +59,32 @@ function trSteps(){return [
 
 {t:'Ромбов стало <b>два</b>. Ход первый, а играешь как на втором — из таких мелочей победы и складываются.',at:'#pManaBox'},
 
-{t:'Теперь по-взрослому. <b>Перетащи «Гончую Террас»</b> из руки вниз, на своё поле. Тащить быстрее, чем тапать, — привыкай сразу.',
- at:()=>trCard('r01'),until:()=>trOnBoard('r01')},
+{t:'Перетащи <b>«Гончую Террас»</b> из руки на свою половину поля.',
+ at:()=>trCard('r01'),to:'#rowP',until:()=>trOnBoard('r01')},
 
 {t:'Стоит. Но <b>бить она сегодня не будет</b>: юнит в ход выхода отдыхает, потому и выглядит тускло. Со следующего хода — свободен.',at:'#rowP'},
 
-{t:'Мана кончилась, делать нечего. Жми <b>«КОНЕЦ ХОДА»</b> и смотри, чем он ответит.',
+{t:'Одна мана осталась. «Искру» прибережём. Жми <b>«КОНЕЦ ХОДА»</b>.',
  at:'#bEnd',until:()=>B&&B.eTurn>=1},
 
 {t:'Выставил <b>Патрульного</b>: 2 атаки, 3 здоровья и <span class="kw">ТАУНТ</span>. Это стена — <b>пока он жив, бить можно только его</b>. Ни мимо, ни в лицо. На этом ломаются все новички.',at:'#rowE'},
 
 {t:'Ломать стену будем правильно. <b>Сыграй «Стрелка Сирен»</b> — 2 маны, 3 атаки, 1 здоровья.',
- at:()=>trCard('r06'),until:()=>trOnBoard('r06')},
+ at:()=>trCard('r06'),to:'#rowP',until:()=>trOnBoard('r06')},
 
 {t:'На нём <span class="kw">РАШ</span>: он <b>бьёт в тот же ход, когда вышел</b>. Единственное исключение из правила отдыха.',at:'#rowP'},
 
-{t:'<b>Перетащи Стрелка на Патрульного.</b> Погибнут оба: Стрелок снимет 3 и добьёт стену, но сам получит 2 при одном здоровье. Это <b>размен</b> — отдал дешёвого, убрал чужого. Сделка честная.',
- at:()=>trUnit('r06'),until:()=>B&&B.e.board.length===0},
+{t:'<b>Перетащи Стрелка на Патрульного.</b> Оба погибнут, зато стены больше нет. Это <b>размен</b>.',
+ at:()=>trUnit('r06'),to:'#rowE .unit',until:()=>B&&B.e.board.length===0},
 
-{t:'Стены нет — дорога открыта. <b>Тащи Гончую прямо на его панель наверху.</b> Это удар в лицо, минус 2 здоровья.',
- at:()=>trUnit('r01'),until:()=>B&&B.e.hp<=12},
+{t:'Путь свободен! <b>Тащи Гончую на верхнюю панель</b> — соперник потеряет 2 здоровья.',
+ at:()=>trUnit('r01'),to:'#bTop',until:()=>B&&B.e.hp<=12},
 
 {t:'<b>12.</b> Вот и вся арифметика: ставишь дешёвое, меняешь с умом, остаток урона уводишь в героя. Заканчивай ход.',
  at:'#bEnd',until:()=>B&&B.eTurn>=2},
 
 {t:'Огрызнулся. Ничего, у тебя <b>три маны</b>. <b>Сыграй «Курсанта Аркадия»</b> — 3/3, крепкий парень без фокусов.',
- at:()=>trCard('r04'),until:()=>trOnBoard('r04')},
+ at:()=>trCard('r04'),to:'#rowP',until:()=>trOnBoard('r04')},
 
 /* Между Курсантом и Искрой ОБЯЗАН стоять конец хода, и это не украшение.
    Курсант стоит 3, на третьем ходу маны ровно 3 — после него ноль. А Искра
@@ -98,8 +98,8 @@ function trSteps(){return [
    здоровью шаг закрывался чужой работой: на четвёртом ходу и Гончая, и Курсант
    уже могут бить, и двенадцать превращались в десять сами собой — заклятие
    игрок при этом так и не трогал, а урок считался пройденным. */
-{t:'Теперь про <b>эхо-заклятия</b>. Они не встают на поле: срабатывают и уходят. <b>«Искра»</b> за 1 ману бьёт <b>2 урона в любую цель</b>. Брось её <b>прямо в его панель</b>.',
- at:()=>trCard('s01'),until:()=>B&&trHand('s01')<0},
+{t:'Брось <b>«Искру» на верхнюю панель</b>. За 1 ману это эхо-заклятие сразу нанесёт 2 урона.',
+ at:()=>trCard('s01'),to:'#bTop',until:()=>B&&trHand('s01')<0},
 
 /* Шаг про цепочки — ТЕКСТОМ, без упражнения. Прогонять здесь полноценный залп
    некуда: рука обучения расписана под пять предыдущих уроков, и три карты
@@ -158,8 +158,11 @@ function trBlockInner(e){
      карте, но его кнопки в разрешённую зону не входили — и если игрок на шаге
      «перетащи карту» вместо перетаскивания тапал по ней, окно открывалось и
      закрывалось уже нечем: ни «РАЗЫГРАТЬ», ни «ЗАКРЫТЬ» не нажимались. */
-  if(t.closest&&t.closest('.iWrap'))return;
+  if(t.closest&&t.closest('.iWrap,#saveWarning,#saveDialog'))return;
   const allow=TR.allow&&trEl(TR.allow);
+  // При выборе тапом второй тап направлен в цель, а не в исходную карту.
+  const step=TR.steps[TR.i];
+  if(B?.sel&&!TR.pending&&step.to&&trEl(step.to)?.contains(t))return;
   /* Ровно два условия: сам разрешённый элемент или что-то внутри него.
      Раньше тут была ещё склейка селектора по id, и на элементе без id
      получалось невалидное «# » — closest бросал исключение, перехватчик
@@ -179,6 +182,7 @@ function trRender(){
   if(!TR)return;
   const st=TR.steps[TR.i];if(!st)return;
   const say=TR.say;
+  for(const node of [say,TR.bot,TR.ring])node.classList.toggle('trGuide',!!st.to);
   say.querySelector('.trTxt').innerHTML=st.t;
   say.querySelector('.trStep').textContent=`${TR.i+1} / ${TR.steps.length}`;
   const btns=say.querySelector('.trBtns');
@@ -201,6 +205,26 @@ function trBubbleBox(){
 }
 function trSide(top){TR.say.classList.toggle('top',top);TR.bot.classList.toggle('top',top)}
 
+// Подсказка занимает самый большой свободный промежуток. На низком
+// экране он может оказаться под обеими целями или над ними.
+function trGuidePlace(src,dst){
+  const [a,b]=src.top<dst.top?[src,dst]:[dst,src];
+  const spaces=[[0,a.top],[a.bottom,b.top],[Math.max(a.bottom,b.bottom),innerHeight]];
+  const [y0,y1]=spaces.sort((x,y)=>(y[1]-y[0])-(x[1]-x[0]))[0];
+  const height=Math.max(TR.say.offsetHeight,TR.bot.offsetHeight);
+  const y=clamp((y0+y1-height)/2,4,Math.max(4,innerHeight-height-4));
+  for(const node of [TR.say,TR.bot])node.style.setProperty('--guide-y',Math.round(y)+'px');
+  // Два выреза в одном слое затемнения. Тени двух обычных рамок
+  // перекрыли бы друг друга и затемнили обе подсказки.
+  const hole=r=>{
+    const l=r.left+'px',t=r.top+'px',w=r.right+'px',h=r.bottom+'px';
+    return l+' '+t+','+w+' '+t+','+w+' '+h+','+l+' '+h+','+l+' '+t+',0 0';
+  };
+  TR.ov.style.clipPath='polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,'+hole(src)+','+hole(dst)+')';
+  Object.assign(TR.aim.style,{left:dst.left+'px',top:dst.top+'px',
+    width:dst.width+'px',height:dst.height+'px'});
+}
+
 function trPlace(){
   if(!TR)return;
   const st=TR.steps[TR.i];if(!st)return;
@@ -210,17 +234,22 @@ function trPlace(){
      каждой перерисовки, и каждый тик. */
   trPick(el&&el.classList&&el.classList.contains('hCard')?el:null);
   const r=el&&el.getBoundingClientRect();
+  const dst=st.to&&trEl(st.to)?.getBoundingClientRect();
+  const pair=!!(r?.width&&r.height&&dst?.width&&dst.height);
+  TR.aim.hidden=!pair;
+  if(!pair)TR.ov.style.clipPath='';
   /* Цели нет или она схлопнута (элемент пересоздан и ещё не разложен) —
      затемняем экран целиком, рамку прячем: лучше честное затемнение, чем
      рамка вокруг пустоты. */
   if(!r||!r.width||!r.height){
     TR.ring.classList.add('off');TR.ov.classList.remove('off');return;
   }
-  TR.ov.classList.add('off');
+  TR.ov.classList.toggle('off',!pair);
   TR.ring.classList.remove('off');
   const pad=6;
   TR.ring.style.left=(r.left-pad)+'px';TR.ring.style.top=(r.top-pad)+'px';
   TR.ring.style.width=(r.width+pad*2)+'px';TR.ring.style.height=(r.height+pad*2)+'px';
+  if(pair){trGuidePlace(r,dst);return}
   /* Куда убрать бота с репликой, чтобы не закрывать то, на что показываем.
      Решение считается от положения цели, а не от текущей стороны пузыря —
      иначе он бы дёргался туда-сюда на каждом тике. Проверяем замером, а не
@@ -274,6 +303,7 @@ function startTraining(){
   stopTraining(true);
   const ov=document.createElement('div');ov.className='trOv';
   const ring=document.createElement('div');ring.className='trRing off';
+  const aim=document.createElement('div');aim.className='trAim';aim.hidden=true;
   const bot=document.createElement('div');bot.className='trBot';
   bot.innerHTML=`<div class="trBotArt">
       <img src="art/bot.webp" alt="БОТ-КАРТЁЖНИК" draggable="false">
@@ -284,12 +314,12 @@ function startTraining(){
     <div class="trTxt"></div>
     <div class="trBtns"><button class="trQuit">покинуть тренировку</button>
       <span class="trStep"></span></div>`;
-  document.body.append(ov,ring,bot,say);
+  document.body.append(ov,ring,aim,bot,say);
   say.querySelector('.trQuit').onclick=()=>{
     sfx.ui();
     if(confirm('Выйти из тренировки? Бой прервётся.')){stopTraining();finish(false,true)}
   };
-  TR={steps:trSteps(),i:0,armed:true,allow:null,ov,ring,bot,say,done:false,pending:false,tick:0};
+  TR={steps:trSteps(),i:0,armed:true,allow:null,ov,ring,aim,bot,say,done:false,pending:false,tick:0};
   /* renderBattle зовётся только на изменение состояния боя, а часть условий
      смотрит на интерфейс (открылся ли инспектор). Такие шаги без опроса
      висли бы вечно. 200мс — незаметно на глаз и дёшево. */
@@ -315,7 +345,7 @@ function stopTraining(silent){
   if(TR.tick)clearInterval(TR.tick);
   for(const ev of TR_GATED)document.removeEventListener(ev,trBlock,true);
   removeEventListener('resize',trPlace);
-  for(const n of [TR.ov,TR.ring,TR.bot,TR.say])if(n&&n.parentNode)n.remove();
+  for(const n of [TR.ov,TR.ring,TR.aim,TR.bot,TR.say])if(n&&n.parentNode)n.remove();
   trPick(null);            /* иначе выдвинутая карта останется торчать из веера */
   TR=null;
   if(!silent)closeInspector();

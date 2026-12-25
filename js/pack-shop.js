@@ -162,7 +162,6 @@ function revealPack(items,winter){
     <div class="packReset" role="status"></div>
     <div class="gActions">
       <button class="btn pri" id="gAll">ОТКРЫТЬ ВСЕ</button>
-      <button class="btn" id="gAgain">ЕЩЁ ПАК</button>
       <button class="btn" id="gDone">ЗАБРАТЬ</button>
     </div></div>`;
   holder.scrollTop=0;
@@ -208,6 +207,5 @@ function revealPack(items,winter){
     let delay=0;
     cards.forEach((w,i)=>{if(!w.classList.contains('open'))setTimeout(()=>reveal(w,i),delay++*160)});
   };
-  $('#gAgain').onclick=()=>renderGacha(winter);
-  $('#gDone').onclick=()=>go('menu');
+  $('#gDone').onclick=()=>renderGacha(winter);
 }

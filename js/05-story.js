@@ -872,7 +872,7 @@ function vnShow(){
     /* Ремарка — вообще без лица и без имени: это не реплика, а то, что видно
        или слышно. Ею идут звонок будильника, молчание в трубке и переходы
        между кадрами. */
-    if(sp==='n')return `<div class="vnLine nar"><div class="vnText nar">${sub(esc(t))}</div></div>`;
+    if(sp==='n')return `<div class="vnLine nar"><div class="vnText nar">${esc(sub(t))}</div></div>`;
     const her=sp!=='c';
     /* Чужое лицо ставим, только если реплика НЕ подписана своим говорящим:
        в «Кофейне» за соседним столиком две девушки («РОЗОВАЯ», «ЗЕЛЁНАЯ»), и
@@ -889,7 +889,7 @@ function vnShow(){
       ${face}
       <div class="vnCol">
         <div class="vnName${her?'':' c'}">${esc(nm)}</div>
-        <div class="vnText${sp==='t'?' think':''}">${sub(esc(t))}</div>
+        <div class="vnText${sp==='t'?' think':''}">${esc(sub(t))}</div>
       </div>
     </div>`;
   }).join('');

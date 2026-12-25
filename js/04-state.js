@@ -97,7 +97,8 @@ let S=load();
 function defaultDeck(){return CARDS.filter(c=>c.t===0&&!c.noColl).flatMap(c=>[c.id,c.id]).slice(0,20)}
 function fixS(s,новыйИгрок){
   for(const c of CARDS){if(Number.isFinite(s.inv[c.id]))s.inv[c.id]=clamp(s.inv[c.id]|0,0,INV_CAP)}
-  if(!Array.isArray(s.deck)||s.deck.length!==20)s.deck=defaultDeck();
+  // Во время сборки игрок сохраняет и неполную колоду.
+  if(!Array.isArray(s.deck)||s.deck.length>20)s.deck=defaultDeck();
   /* Сейвы до появления катсцен приходят без scenes. Дополняем пустым: «не
      видел ни одной» — ровно то, что правда. */
   if(!s.scenes||typeof s.scenes!=='object')s.scenes={};
@@ -126,6 +127,14 @@ function fixS(s,новыйИгрок){
   if(!s.gfx||typeof s.gfx!=='object')s.gfx={};
   for(const k in DEF.gfx)if(s.gfx[k]!==0&&s.gfx[k]!==1)s.gfx[k]=DEF.gfx[k];
   return s}
+function normalizeProfile(d){
+  const s=Object.assign(clone(DEF),d);
+  s.gacha=Object.assign({},DEF.gacha,d.gacha||{});
+  s.stats=Object.assign({},DEF.stats,d.stats||{});
+  // Иначе Object.assign подставит свежую версию и пропустит миграции.
+  s.v=Number.isFinite(d.v)?d.v:0;
+  return fixS(migrate(s));
+}
 function load(){
   const raw=store.get('bbduel');
   /* fixS и на чистом DEF: у него deck=null, и без нормализации загрузчик
@@ -137,12 +146,7 @@ function load(){
   try{d=JSON.parse(raw)}catch(e){d=null}
   if(!d||typeof d!=='object')return fixS(clone(DEF),1); /* мусор вместо сейва */
   try{
-    const s=Object.assign(clone(DEF),d);
-    s.gacha=Object.assign({pity:0,packs:0},d.gacha||{});s.stats=Object.assign({},DEF.stats,d.stats||{});
-    /* v берём из сырых данных: Object.assign уже подставил актуальную из DEF,
-       и по ней старый сейв выглядел бы свежим. */
-    s.v=Number.isFinite(d.v)?d.v:0;
-    return fixS(migrate(s));
+    return normalizeProfile(d);
   }catch(e){
     /* Сейв прочитался, упала НАША обработка. Возвращать здесь DEF — значит
        стереть чужой прогресс из-за собственной ошибки, молча и безвозвратно:
@@ -154,16 +158,33 @@ function load(){
     return Object.assign(clone(DEF),d);
   }
 }
-function save(){try{store.set('bbduel',JSON.stringify(S))}catch(e){}}
-if(!store.ok)setTimeout(()=>toast('Хранилище недоступно — сейв до перезагрузки',1),900);
+function showSaveWarning(show){
+  const bar=$('#saveWarning');
+  if(bar)bar.hidden=!show;
+}
+function save(){
+  let written=false;
+  try{written=store.set('bbduel',JSON.stringify(S))}catch(e){}
+  showSaveWarning(!written);
+  return written;
+}
+showSaveWarning(!store.ok);
 if(!S.inv||!Object.keys(S.inv).length){
   for(const c of CARDS.filter(c=>c.t===0&&!c.noColl))S.inv[c.id]=2;
-  S.deck=defaultDeck();save();}
+  // Не отправляем чистую стартовую колоду в Telegram до чтения облака.
+  S.deck=defaultDeck();
+  showSaveWarning(!store.setLocal('bbduel',JSON.stringify(S)));
+}
 
 /* ================= экраны ================= */
 let CUR='menu';
 function go(id){
   if(CUR==='gacha'&&id!=='gacha')leavePackShop();
+  // После прокрутки к закрытым районам следующий вход из меню
+  // должен показать базу и кафе, иначе виден только туман.
+  if(CUR==='stages'&&id==='menu'&&мСцена().classList.contains('winterBranch')){
+    $('#mapScroll').scrollTop=0;
+  }
   if(CUR==='story'&&id!=='story')$('#winterNotice')?.remove();
   document.body.classList.toggle('winterScene',
     id==='story'&&!!vnScene?.winter||id==='battle'&&!!B?.st.winter);

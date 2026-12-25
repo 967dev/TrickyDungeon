@@ -29,21 +29,62 @@
 
      Стили разрезаны по темам. ПОРЯДОК ССЫЛОК ЗНАЧИМ: правила одной силы
      разрешаются по нему. Адаптив идёт последним, чтобы выигрывать всегда. -->
-<link rel="stylesheet" href="css/01-base.css?v=98">
-  <link rel="stylesheet" href="css/02-menu.css?v=98">
-  <link rel="stylesheet" href="css/03-gacha.css?v=98">
-  <link rel="stylesheet" href="css/04-cards.css?v=98">
-  <link rel="stylesheet" href="css/05-deck.css?v=98">
-  <link rel="stylesheet" href="css/06-battle.css?v=98">
-  <link rel="stylesheet" href="css/07-story.css?v=98">
-  <link rel="stylesheet" href="css/08-overlays.css?v=98">
-  <link rel="stylesheet" href="css/09-chat.css?v=98">
-  <link rel="stylesheet" href="css/10-settings.css?v=98">
-  <link rel="stylesheet" href="css/11-map.css?v=98">
-  <link rel="stylesheet" href="css/12-responsive.css?v=98">
-  <link rel="stylesheet" href="css/winter-event.css?v=98">
+<link rel="stylesheet" href="css/01-base.css?v=99">
+  <link rel="stylesheet" href="css/02-menu.css?v=99">
+  <link rel="stylesheet" href="css/03-gacha.css?v=99">
+  <link rel="stylesheet" href="css/04-cards.css?v=99">
+  <link rel="stylesheet" href="css/05-deck.css?v=99">
+  <link rel="stylesheet" href="css/06-battle.css?v=99">
+  <link rel="stylesheet" href="css/07-story.css?v=99">
+  <link rel="stylesheet" href="css/08-overlays.css?v=99">
+  <link rel="stylesheet" href="css/09-chat.css?v=99">
+  <link rel="stylesheet" href="css/10-settings.css?v=99">
+  <link rel="stylesheet" href="css/11-map.css?v=99">
+  <link rel="stylesheet" href="css/12-responsive.css?v=99">
+  <link rel="stylesheet" href="css/winter-event.css?v=99">
 </head>
 <body>
+<div id="saveWarning" role="alert" hidden>
+  <span>Прогресс сохранится только до обновления или закрытия страницы</span>
+  <button id="saveQuick">Сохранить копию</button>
+</div>
+<dialog id="saveDialog" aria-labelledby="saveTitle">
+  <div class="saveHead"><h2 id="saveTitle">ПРОГРЕСС</h2>
+    <button class="btn" id="saveClose" aria-label="Закрыть">✕</button></div>
+  <div id="saveHome">
+    <p id="saveAbout"></p>
+    <button class="btn pri" id="saveDownload">Скачать JSON</button>
+    <details id="saveManual">
+      <summary>Не получается скачать?</summary>
+      <p>Скопируй весь текст и сохрани его в заметках. Вставить его можно в настройках игры.</p>
+      <textarea id="saveText" aria-label="Текст копии" readonly></textarea>
+      <button class="btn" id="saveSelect">Выделить всё</button>
+    </details>
+    <div id="saveTransfer">
+      <p>Сначала сохрани копию. В отдельной вкладке может быть другой профиль.</p>
+      <a id="saveTab" target="_blank" rel="noopener noreferrer">Открыть игру в новой вкладке ↗</a>
+    </div>
+    <div id="saveImport">
+      <h3>ЗАГРУЗИТЬ ПРОФИЛЬ</h3>
+      <input id="saveFile" type="file" accept=".json,application/json" hidden>
+      <button class="btn" id="saveChoose">Выбрать файл</button>
+      <details id="savePaste">
+        <summary>Вставить текст копии</summary>
+        <textarea id="saveInput" aria-label="Вставь текст копии" spellcheck="false"></textarea>
+        <button class="btn" id="saveCheck">Проверить</button>
+      </details>
+      <button class="btn" id="saveUndo">Вернуть предыдущий профиль</button>
+    </div>
+  </div>
+  <div id="savePreview" hidden>
+    <table><thead><tr><th>Профиль</th><th>Сейчас</th><th>Из копии</th></tr></thead>
+      <tbody id="saveDiff"></tbody></table>
+    <p id="saveInfo"></p>
+    <button class="btn" id="saveCancel">Отмена</button>
+    <button class="btn pri" id="saveApply">Заменить</button>
+  </div>
+  <p role="alert" id="saveError"></p>
+</dialog>
 
 
 <canvas id="fx"></canvas>
@@ -382,26 +423,27 @@
      подряд и вместе дают ровно тот порядок, что был в одном файле.
      Запуск идёт последним. -->
 <canvas id="winterSnow" class="winterSky" aria-hidden="true"></canvas>
-<script src="js/01-core.js?v=98"></script>
-<script src="js/02-data.js?v=98"></script>
-<script src="js/03-fx.js?v=98"></script>
-<script src="js/04-state.js?v=98"></script>
-<script src="js/05-story.js?v=98"></script>
-<script src="js/06-menu.js?v=98"></script>
-<script src="js/07-cards.js?v=98"></script>
-<script src="js/08-collection.js?v=98"></script>
-<script src="js/09-chat.js?v=98"></script>
-<script src="js/10-rules.js?v=98"></script>
-<script src="js/11-battle.js?v=98"></script>
-<script src="js/12-training.js?v=98"></script>
-<script src="js/13-map.js?v=98"></script>
-<script src="js/14-ui.js?v=98"></script>
-<script src="js/15-duel.js?v=98"></script>
-<script src="js/pack-print.js?v=98"></script>
-<script src="js/pack-scene.js?v=98"></script>
-<script src="js/pack-shop.js?v=98"></script>
-<script src="js/winter-event.js?v=98"></script>
-<script src="js/winter.js?v=98"></script>
-<script src="js/16-boot.js?v=98"></script>
+<script src="js/01-core.js?v=99"></script>
+<script src="js/02-data.js?v=99"></script>
+<script src="js/03-fx.js?v=99"></script>
+<script src="js/04-state.js?v=99"></script>
+<script src="js/05-story.js?v=99"></script>
+<script src="js/06-menu.js?v=99"></script>
+<script src="js/07-cards.js?v=99"></script>
+<script src="js/08-collection.js?v=99"></script>
+<script src="js/09-chat.js?v=99"></script>
+<script src="js/10-rules.js?v=99"></script>
+<script src="js/11-battle.js?v=99"></script>
+<script src="js/12-training.js?v=99"></script>
+<script src="js/13-map.js?v=99"></script>
+<script src="js/14-ui.js?v=99"></script>
+<script src="js/15-duel.js?v=99"></script>
+<script src="js/pack-print.js?v=99"></script>
+<script src="js/pack-scene.js?v=99"></script>
+<script src="js/pack-shop.js?v=99"></script>
+<script src="js/winter-event.js?v=99"></script>
+<script src="js/winter.js?v=99"></script>
+<script src="js/profile.js?v=99"></script>
+<script src="js/16-boot.js?v=99"></script>
 </body>
 </html>

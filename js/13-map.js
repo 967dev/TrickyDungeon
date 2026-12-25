@@ -43,8 +43,12 @@ let мАктивный=null, мСпящий=null;
 
 function мУзкий(){ return innerWidth<=700 }
 /* Мобильная раскладка — своя, а не пересчёт широкой. */
-const мМесто = а => мУзкий() ? Object.assign({},а,а.узк,
-  а===АКТЫ[0]&&мСцена().classList.contains('winterBranch')?{y:17}:{}) : а;
+function мМесто(а){
+  const узко=мУзкий();
+  const место=узко?{...а,...а.узк}:а;
+  // Одни координаты для кнопок, дороги и прогалов в тумане.
+  return мСцена().classList.contains('winterBranch')?winterPlace(место,узко):место;
+}
 
 /* ================= что где ================= */
 /* Бои района. По полю акт, а не по счёту: вставка «Тренировки» нулевым этапом
@@ -123,11 +127,11 @@ function мРайоны(){
 function мНарисоватьРайоны(){
   const районы=мРайоны();
   const карта=мГород();
-  if(typeof winterClub!=='undefined')карта.querySelector('#cafe')?.remove();
+  const кафе=карта.querySelector('#cafe');
+  if(кафе&&!районы.includes(winterClub))кафе.remove();
   for(const а of районы){
-    if(а.winter){drawWinterClub(карта);continue}
     const сост=мСост(а,МАП.актов);
-    let el=карта.querySelector('.mapDist[data-act="'+а.акт+'"]');
+    let el=а.winter?(кафе||drawWinterClub(карта)):карта.querySelector('.mapDist[data-act="'+а.акт+'"]');
     if(!el){
       el=document.createElement('div');
       el.dataset.act=а.акт;
@@ -147,7 +151,7 @@ function мНарисоватьРайоны(){
           '<rect x="5" y="11" width="14" height="10"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>';
       карта.appendChild(el);
     }
-    el.className='mapDist '+сост+(мЕсть(а)?'':' empty');
+    if(!а.winter)el.className='mapDist '+сост+(мЕсть(а)?'':' empty');
     const м=мМесто(а);
     el.style.setProperty('--ш',м.ш);
     el.style.left=м.x+'%';
@@ -687,6 +691,9 @@ function мСобрать(){
 }
 function renderStages(){
   const winter=typeof winterClub!=='undefined'&&winterUnlocked();
+  // При смене карты и повороте на широкий экран не оставляем город
+  // прокрученным к закрытым районам за границей видимого окна.
+  if(!мУзкий()||мСцена().classList.contains('winterBranch')!==winter)$('#mapScroll').scrollTop=0;
   мСцена().classList.toggle('winterBranch',winter);
   document.body.classList.toggle('winterScene',winter);
   if(!winter&&МАП.выбран?.winter)мЗакрытьПанель();

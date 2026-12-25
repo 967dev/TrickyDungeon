@@ -166,8 +166,8 @@
 #winterNotice p{margin:10px auto 16px;line-height:1.4;color:#ebefff;text-wrap:balance}
 #winterNotice button{width:100%;justify-content:center}
 @media(max-width:700px){
-  .winterBranch .mapScroll{display:flex;container-type:size;overflow:hidden}
-  .winterBranch .mapCity{width:min(100%,63cqh);height:100%;aspect-ratio:auto;overflow:visible}
+  /* Седьмой район удлиняет город. Прокрутка остаётся у самой карты. */
+  .winterBranch .mapCity{aspect-ratio:2/7}
 }
 @media(min-width:800px){
   #winterNotice{width:47%;left:auto;align-items:center;padding:0 10px}

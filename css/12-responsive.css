@@ -40,6 +40,15 @@
 /* ====== мало высоты (телефон лёжа) ======
    Порог по ширине здесь не годится: 812x375 шире 760px, поэтому включались
    десктопные карты 106x146 в окне высотой 375px. Ориентируемся на высоту. */
+@media (min-width:561px) and (max-height:520px){
+  /* В тренировке держим оба ряда целиком между панелями. Иначе при
+     повороте центр Патрульного оказывается под панелью соперника. */
+  body:has(> .trAim) .bTop{padding:calc(4px + env(safe-area-inset-top,0px)) 10px 4px}
+  body:has(> .trAim) .eStats{display:flex;align-items:center;gap:12px;padding:3px 8px}
+  body:has(> .trAim) .eStats :is(.statMana,.manaRow,.elCh){margin:0}
+  body:has(> .trAim) .bField{padding-block:2px;gap:2px}
+  body:has(> .trAim) .bMid{height:4px}
+}
 @media (max-height:520px){
   .hCard{width:76px;height:106px}
   .hCard .cFront{padding:6px 6px 31px}

@@ -116,13 +116,24 @@ SCENES.winterIntro={winter:true,id:"winterIntro",
 };
 SCENES.winterEnd={...SCENES.winterIntro,id:"winterEnd",beats:winterEnding};
 
-const winterClub={winter:true,акт:'winter',блоб:2,x:67,y:63,ш:'39%',узк:{x:58,y:61,ш:'69%'}};
+const winterClub={winter:true,акт:'winter',блоб:2,x:67,y:63,ш:'39%',узк:{x:58,y:25,ш:'69%'}};
+// На телефоне кафе занимает собственный ряд между базой и актом 2.
+// На широкой карте освобождаем место справа для вывески и ёлки.
+const winterDistricts={
+  2:{x:52,y:17,ш:'21%'},3:{x:83,y:18,ш:'23%'},
+  4:{x:32,y:59,ш:'18%'},5:{x:11.5,y:69,ш:'17%'},6:{x:34,y:85,ш:'19%'}
+};
+function winterPlace(place,narrow){
+  if(place.winter)return place;
+  if(!narrow)return {...place,...winterDistricts[place.акт]};
+  if(place.акт===1)return {...place,y:7.5};
+  return {...place,x:100-place.x,y:41+(place.акт-2)*13};
+}
 function winterUnlocked(){
   const raids=рейдыАкта(1);
   return winterOffer.active()&&raids.length>0&&raids.every(i=>S.done[i]);
 }
 function drawWinterClub(city){
-  const pos=мМесто(winterClub);
   city.insertAdjacentHTML('beforeend',`
     <button id="cafe" class="mapDist open" aria-label="БАМ-Кофе. Открыть новогодний турнир" aria-haspopup="dialog">
       <span class="mdEdge"></span>
@@ -136,9 +147,6 @@ function drawWinterClub(city){
     </button>`);
   const cafe=city.querySelector('#cafe');
   cafe.style.setProperty('--блоб',БЛОБЫ[winterClub.блоб]);
-  cafe.style.setProperty('--ш',pos.ш);
-  cafe.style.left=pos.x+'%';cafe.style.top=pos.y+'%';
-  cafe.onclick=()=>мОткрытьПанель(winterClub);
   const wire=cafe.querySelector('path');
   const palette=['#ffc94a','#ff5e76','#67ddff','#ffc94a','#66efb2'];
   for(let i=0;i<19;i++){
@@ -152,6 +160,7 @@ function drawWinterClub(city){
         '<ellipse cy="10" rx="3.3" ry="4.3" fill="currentColor"/><circle cy="9" cx="-1" r="1.25" fill="#fff"/>')+
       '</g></g>');
   }
+  return cafe;
 }
 
 function winterRow(r,i){

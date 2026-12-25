@@ -150,17 +150,14 @@ function pullCloud(){
   if(cloudPulled||!PF.isTMA)return;
   cloudPulled=true;
   PF.cloudGet('bbduel',raw=>{
-    if(!raw)return;
+    if(!raw||profileImported)return;
     try{
       const d=JSON.parse(raw);
       if(typeof d!=='object'||!d)return;
-      const cloud=Object.assign(clone(DEF),d);
-      cloud.gacha=Object.assign({pity:0,packs:0},d.gacha||{});
-      cloud.stats=Object.assign({},DEF.stats,d.stats||{});
-      migrate(cloud);
+      const cloud=normalizeProfile(d);
       const mine=Object.keys(S.done||{}).length,theirs=Object.keys(cloud.done||{}).length;
       if(theirs>mine){
-        S=fixS(cloud);save();
+        S=cloud;save();
         if(CUR==='menu')renderMenu();
         toast('Прогресс подтянут из облака');
       }
